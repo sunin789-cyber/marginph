@@ -1234,6 +1234,10 @@
 
     function openProModal() {
         updateProBadges();
+        const qrImg = $('mayaQrImg');
+        if (qrImg && !qrImg.getAttribute('src')) {
+            qrImg.setAttribute('src', qrImg.getAttribute('data-src') || 'assets/img/maya-qr.png');
+        }
         $('proModal').classList.remove('is-hidden');
     }
 
