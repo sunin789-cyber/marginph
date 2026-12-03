@@ -950,120 +950,270 @@
         const s = a.summary;
         const hidePesos = $('chkHideExactPesos') ? $('chkHideExactPesos').checked : true;
         const platLabel = a.platform === 'tiktok' ? 'TikTok Shop PH' : 'Shopee PH';
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-        // Background Gradient (Deep Slate Fintech)
-        const bg = ctx.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, '#0b1120');
-        bg.addColorStop(1, '#111827');
-        ctx.fillStyle = bg;
+        // Match exact MarginPH website design tokens
+        const C = isDark ? {
+            pageBg: '#0b1120',
+            cardBg: '#111827',
+            surfaceBg: '#1e293b',
+            border: '#273449',
+            textMain: '#f8fafc',
+            textSub: '#cbd5e1',
+            textMuted: '#94a3b8',
+            brand: '#10b981',
+            brandSoft: 'rgba(16, 185, 129, 0.14)',
+            brandBorder: 'rgba(16, 185, 129, 0.35)',
+            danger: '#f87171',
+            dangerSoft: 'rgba(239, 68, 68, 0.14)',
+            dangerBorder: 'rgba(239, 68, 68, 0.38)',
+            amber: '#fbbf24',
+            sky: '#38bdf8'
+        } : {
+            pageBg: '#f1f5f9',
+            cardBg: '#ffffff',
+            surfaceBg: '#f8fafc',
+            border: '#e2e8f0',
+            textMain: '#0f172a',
+            textSub: '#475569',
+            textMuted: '#64748b',
+            brand: '#059669',
+            brandSoft: 'rgba(5, 150, 105, 0.10)',
+            brandBorder: 'rgba(5, 150, 105, 0.30)',
+            danger: '#dc2626',
+            dangerSoft: 'rgba(220, 38, 38, 0.08)',
+            dangerBorder: 'rgba(220, 38, 38, 0.28)',
+            amber: '#d97706',
+            sky: '#0284c7'
+        };
+
+        // Helper: draw text guaranteed to fit within maxWidth
+        function fitText(text, x, y, maxWidth, fontWeight, startSize, color, align) {
+            let size = startSize;
+            ctx.fillStyle = color;
+            ctx.textAlign = align || 'left';
+            while (size > 14) {
+                ctx.font = `${fontWeight} ${size}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+                if (ctx.measureText(text).width <= maxWidth) break;
+                size -= 2;
+            }
+            ctx.fillText(text, x, y);
+            ctx.textAlign = 'left';
+            return size;
+        }
+
+        // Helper: dynamically sized pill badge so text NEVER overflows
+        function drawPill(text, x, y, height, fontWeight, fontSize, bg, border, textColor, alignRight) {
+            ctx.font = `${fontWeight} ${fontSize}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+            const padX = 22;
+            const tw = ctx.measureText(text).width;
+            const pw = tw + padX * 2;
+            const px = alignRight ? (x - pw) : x;
+            roundRect(ctx, px, y, pw, height, height / 2, bg, border);
+            ctx.fillStyle = textColor;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, px + padX, y + height / 2 + 1);
+            ctx.textBaseline = 'alphabetic';
+            return { x: px, width: pw };
+        }
+
+        // 1. Page Background + Outer Main White Card (Exact MarginPH aesthetic)
+        ctx.fillStyle = C.pageBg;
         ctx.fillRect(0, 0, W, H);
 
-        // Top Accent Bar
-        const topGrad = ctx.createLinearGradient(0, 0, W, 0);
-        topGrad.addColorStop(0, '#ee4d2d');
-        topGrad.addColorStop(0.5, '#f59e0b');
-        topGrad.addColorStop(1, '#059669');
-        ctx.fillStyle = topGrad;
-        ctx.fillRect(0, 0, W, 14);
+        roundRect(ctx, 44, 44, W - 88, H - 88, 32, C.cardBg, C.border, 2);
 
-        // Brand Pill
-        roundRect(ctx, 72, 68, 250, 56, 28, 'rgba(16, 185, 129, 0.16)', 'rgba(16, 185, 129, 0.45)');
-        ctx.fillStyle = '#34d399';
-        ctx.font = '800 26px Inter, sans-serif';
-        ctx.fillText('₱  MarginPH 2026', 100, 105);
+        // 2. Top Brand Header (Exact ₱ gradient icon + MarginPH + dynamic pills)
+        const brandX = 92;
+        const brandY = 88;
+        const markGrad = ctx.createLinearGradient(brandX, brandY, brandX + 52, brandY + 52);
+        markGrad.addColorStop(0, '#059669');
+        markGrad.addColorStop(1, '#0284c7');
+        roundRect(ctx, brandX, brandY, 52, 52, 14, markGrad, null);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 30px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('₱', brandX + 26, brandY + 27);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
 
-        // Privacy Pill
-        roundRect(ctx, 640, 68, 368, 56, 28, 'rgba(255,255,255,0.06)', 'rgba(255,255,255,0.16)');
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '700 22px Inter, sans-serif';
-        ctx.fillText('🔒 Privacy-Safe Seller Reality', 672, 104);
+        ctx.font = '900 34px Inter, sans-serif';
+        ctx.fillStyle = C.textMain;
+        ctx.fillText('Margin', brandX + 66, brandY + 37);
+        const marginW = ctx.measureText('Margin').width;
+        ctx.fillStyle = C.brand;
+        ctx.fillText('PH', brandX + 66 + marginW, brandY + 37);
+        const phW = ctx.measureText('PH').width;
 
-        // Headline
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '900 54px Inter, sans-serif';
-        ctx.fillText(platLabel + ' took', 72, 225);
+        drawPill('2026 PH Rates', brandX + 66 + marginW + phW + 16, brandY + 8, 36, '800', 18, C.brandSoft, C.brandBorder, C.brand, false);
+        drawPill('🔒 100% Browser-Local', W - 92, brandY + 8, 36, '700', 18, C.surfaceBg, C.border, C.textSub, true);
 
-        ctx.fillStyle = '#f87171';
-        ctx.font = '900 124px Inter, sans-serif';
-        ctx.fillText(s.effectiveFeeRate.toFixed(1) + '%', 72, 355);
+        // Subtle header divider
+        ctx.fillStyle = C.border;
+        ctx.fillRect(92, 166, W - 184, 2);
 
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '700 40px Inter, sans-serif';
-        ctx.fillText('of my gross sales in fees & deductions.', 72, 422);
+        // 3. Hero Row: Left Stat + Right Live Donut Chart
+        const platColor = a.platform === 'tiktok' ? (isDark ? '#f8fafc' : '#111827') : '#ee4d2d';
+        drawPill(platLabel.toUpperCase() + ' SETTLEMENT AUDIT', 92, 196, 36, '800', 16, platColor, null, '#ffffff', false);
 
-        // Alert Callout Card
-        roundRect(ctx, 72, 470, 936, 118, 22, 'rgba(239, 68, 68, 0.14)', 'rgba(239, 68, 68, 0.45)');
-        ctx.fillStyle = '#fca5a5';
-        ctx.font = '800 32px Inter, sans-serif';
-        const alertLine = s.lossOrderCount > 0
-            ? `🚨 ${s.lossOrderCount} out of ${s.orderCount} orders LOST money (${s.returnedCount} RTS/Returns)`
-            : `✅ Checked ${s.orderCount} orders — 0 loss-making orders detected!`;
-        ctx.fillText(alertLine, 108, 540);
+        fitText('Platform fees & deductions ate', 92, 276, 540, '700', 30, C.textSub);
+        fitText(s.effectiveFeeRate.toFixed(1) + '%', 92, 396, 520, '900', 118, C.danger);
+        fitText('of gross sales across ' + s.orderCount + ' orders.', 92, 444, 540, '600', 26, C.textMuted);
 
-        // 3 Metric Cards
-        const grossText = hidePesos ? '₱ •••,••• (Hidden)' : M.formatPHP(s.grossSales);
-        const feeText = hidePesos ? s.effectiveFeeRate.toFixed(1) + '% Deducted' : M.formatPHP(s.totalPlatformFees);
-        const profitText = hidePesos ? s.netMarginPct.toFixed(1) + '% Net Margin' : M.formatPHP(s.totalTrueProfit, true);
-
-        const cards = [
-            { label: 'GROSS SALES', val: grossText, color: '#f8fafc' },
-            { label: 'PLATFORM FEES', val: feeText, color: '#fbbf24' },
-            { label: 'TRUE NET MARGIN', val: profitText, color: s.netMarginPct >= 0 ? '#34d399' : '#f87171' }
+        // Right-side Crisp Donut Chart (matching dashboard colors)
+        const donutCx = 820;
+        const donutCy = 326;
+        const donutR = 112;
+        const donutLine = 38;
+        const donutSegs = [
+            { val: Math.max(0, s.commissionFees), color: '#ee4d2d' },
+            { val: Math.max(0, s.transactionFees), color: '#f59e0b' },
+            { val: Math.max(0, s.serviceFees), color: '#8b5cf6' },
+            { val: Math.max(0, s.shippingLeaks), color: '#dc2626' },
+            { val: Math.max(0, s.totalBirWithholding), color: '#0284c7' }
         ];
-
-        cards.forEach((c, idx) => {
-            const cx = 72 + idx * 320;
-            roundRect(ctx, cx, 622, 296, 160, 20, 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0.12)');
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '800 20px Inter, sans-serif';
-            ctx.fillText(c.label, cx + 26, 672);
-            ctx.fillStyle = c.color;
-            ctx.font = '900 32px Inter, sans-serif';
-            ctx.fillText(c.val, cx + 26, 738);
-        });
-
-        // Stacked Horizontal Fee Bar
-        const barY = 824;
-        const barW = 936;
-        const barH = 44;
-        const totalForBar = Math.max(1, s.grossSales);
-        const segs = [
-            { val: Math.max(0, s.totalTrueProfit), color: '#10b981', name: 'Net Profit' },
-            { val: Math.max(0, s.totalCogs), color: '#64748b', name: 'COGS' },
-            { val: Math.max(0, s.totalPlatformFees), color: '#ef4444', name: 'Platform Fees' },
-            { val: Math.max(0, s.totalBirWithholding), color: '#38bdf8', name: 'BIR 0.5%' }
-        ];
-        let curX = 72;
-        segs.forEach(seg => {
-            const w = Math.max(4, (seg.val / totalForBar) * barW);
-            ctx.fillStyle = seg.color;
-            ctx.fillRect(curX, barY, Math.min(w, 72 + barW - curX), barH);
-            curX += w;
-        });
-
-        // Legend row
-        const legX = [72, 310, 520, 810];
-        segs.forEach((seg, idx) => {
-            const pct = ((seg.val / totalForBar) * 100).toFixed(1) + '%';
-            ctx.fillStyle = seg.color;
-            ctx.fillRect(legX[idx], 892, 18, 18);
-            ctx.fillStyle = '#cbd5e1';
-            ctx.font = '700 22px Inter, sans-serif';
-            ctx.fillText(`${seg.name} ${pct}`, legX[idx] + 28, 909);
-        });
-
-        // Footer Viral Watermark
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.fillRect(72, 956, 936, 2);
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 24px Inter, sans-serif';
-        ctx.fillText('Checked free & 100% offline in browser at', 72, 1018);
-        ctx.fillStyle = '#34d399';
+        const donutTotal = donutSegs.reduce((acc, x) => acc + x.val, 0);
+        if (donutTotal > 0) {
+            let startAngle = -Math.PI / 2;
+            donutSegs.forEach(seg => {
+                if (seg.val <= 0) return;
+                const slice = (seg.val / donutTotal) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.arc(donutCx, donutCy, donutR, startAngle, startAngle + slice);
+                ctx.strokeStyle = seg.color;
+                ctx.lineWidth = donutLine;
+                ctx.stroke();
+                startAngle += slice;
+            });
+        } else {
+            ctx.beginPath();
+            ctx.arc(donutCx, donutCy, donutR, 0, Math.PI * 2);
+            ctx.strokeStyle = C.border;
+            ctx.lineWidth = donutLine;
+            ctx.stroke();
+        }
+        // Center text inside donut
+        ctx.textAlign = 'center';
+        ctx.fillStyle = C.textMuted;
+        ctx.font = '700 18px Inter, sans-serif';
+        ctx.fillText('TOTAL FEES', donutCx, donutCy - 8);
+        ctx.fillStyle = C.textMain;
         ctx.font = '900 32px Inter, sans-serif';
-        ctx.fillText('marginph.pages.dev', 625, 1020);
+        ctx.fillText(s.effectiveFeeRate.toFixed(1) + '%', donutCx, donutCy + 28);
+        ctx.textAlign = 'left';
+
+        // 4. Alert Banner (matches website's shock-banner exactly)
+        const hasLoss = s.lossOrderCount > 0;
+        roundRect(
+            ctx, 92, 486, W - 184, 86, 18,
+            hasLoss ? C.dangerSoft : C.brandSoft,
+            hasLoss ? C.dangerBorder : C.brandBorder,
+            2
+        );
+        const alertMsg = hasLoss
+            ? `🚨 Payout Illusion Alert: ${s.lossOrderCount} of ${s.orderCount} orders LOST money (${s.returnedCount} RTS/Returns)`
+            : `✅ Healthy Margin Check: All ${s.orderCount} orders profitable after platform fees & COGS`;
+        fitText(alertMsg, 122, 538, W - 244, '800', 25, hasLoss ? C.danger : C.brand);
+
+        // 5. Three Clean Dashboard KPI Cards (matching website colored left border)
+        const kpiY = 604;
+        const kpiH = 152;
+        const kpiGap = 22;
+        const kpiW = (W - 184 - kpiGap * 2) / 3;
+
+        const kpiCards = [
+            {
+                label: 'GROSS SALES',
+                val: hidePesos ? '₱ •••,•••' : M.formatPHP(s.grossSales),
+                sub: hidePesos ? 'Hidden for privacy' : `${s.orderCount} orders total`,
+                accent: C.sky,
+                valColor: C.textMain
+            },
+            {
+                label: 'PLATFORM DEDUCTIONS',
+                val: hidePesos ? s.effectiveFeeRate.toFixed(1) + '%' : M.formatPHP(s.totalPlatformFees),
+                sub: 'Commission, Tx, OPF & MDV',
+                accent: C.amber,
+                valColor: C.amber
+            },
+            {
+                label: 'TRUE NET MARGIN',
+                val: hidePesos ? (s.netMarginPct >= 0 ? '+' : '') + s.netMarginPct.toFixed(1) + '%' : M.formatPHP(s.totalTrueProfit, true),
+                sub: hidePesos ? 'After fees & COGS' : `${s.netMarginPct.toFixed(1)}% Net Margin`,
+                accent: s.netMarginPct >= 0 ? C.brand : C.danger,
+                valColor: s.netMarginPct >= 0 ? C.brand : C.danger
+            }
+        ];
+
+        kpiCards.forEach((k, idx) => {
+            const kx = 92 + idx * (kpiW + kpiGap);
+            roundRect(ctx, kx, kpiY, kpiW, kpiH, 16, C.surfaceBg, C.border, 1.5);
+            // Colored left bar
+            roundRect(ctx, kx, kpiY, 8, kpiH, 4, k.accent, null);
+            fitText(k.label, kx + 26, kpiY + 40, kpiW - 44, '800', 17, C.textMuted);
+            fitText(k.val, kx + 26, kpiY + 96, kpiW - 44, '900', 38, k.valColor);
+            fitText(k.sub, kx + 26, kpiY + 130, kpiW - 44, '600', 17, C.textMuted);
+        });
+
+        // 6. 100%-Normalized Edge-to-Edge Stacked Breakdown Bar
+        const barX = 92;
+        const barY = 796;
+        const barW = W - 184;
+        const barH = 34;
+
+        const profitAmt = Math.max(0, s.totalTrueProfit);
+        const cogsAmt = Math.max(0, s.totalCogs);
+        const feesAmt = Math.max(0, s.totalPlatformFees);
+        const birAmt = Math.max(0, s.totalBirWithholding);
+        const barSum = Math.max(1, profitAmt + cogsAmt + feesAmt + birAmt);
+
+        const segs = [
+            { val: profitAmt, color: '#059669', name: 'Net Profit' },
+            { val: cogsAmt, color: '#64748b', name: 'COGS' },
+            { val: feesAmt, color: '#ee4d2d', name: 'Platform Fees' },
+            { val: birAmt, color: '#0284c7', name: 'BIR 2307' }
+        ];
+
+        // Clip rounded pill for the stacked bar so ends are crisp
+        ctx.save();
+        ctx.beginPath();
+        const br = 12;
+        ctx.moveTo(barX + br, barY);
+        ctx.arcTo(barX + barW, barY, barX + barW, barY + barH, br);
+        ctx.arcTo(barX + barW, barY + barH, barX, barY + barH, br);
+        ctx.arcTo(barX, barY + barH, barX, barY, br);
+        ctx.arcTo(barX, barY, barX + barW, barY, br);
+        ctx.closePath();
+        ctx.clip();
+
+        let curX = barX;
+        segs.forEach((seg, idx) => {
+            const w = (idx === segs.length - 1) ? (barX + barW - curX) : Math.round((seg.val / barSum) * barW);
+            ctx.fillStyle = seg.color;
+            ctx.fillRect(curX, barY, Math.max(0, w), barH);
+            curX += Math.max(0, w);
+        });
+        ctx.restore();
+
+        // Evenly distributed 4-column legend row (guaranteed zero overlap)
+        const legColW = barW / 4;
+        segs.forEach((seg, idx) => {
+            const lx = barX + idx * legColW;
+            const pct = ((seg.val / Math.max(1, s.grossSales)) * 100).toFixed(1) + '%';
+            roundRect(ctx, lx, 850, 16, 16, 4, seg.color, null);
+            fitText(`${seg.name} ${pct}`, lx + 24, 864, legColW - 30, '700', 19, C.textSub);
+        });
+
+        // 7. Clean Footer Bar with Viral URL Pill
+        ctx.fillStyle = C.border;
+        ctx.fillRect(92, 906, W - 184, 2);
+
+        fitText('Check your own Shopee / TikTok Excel free & offline:', 92, 964, 560, '600', 22, C.textMuted);
+        drawPill('marginph.pages.dev', W - 92, 928, 56, '900', 26, C.brand, null, '#ffffff', true);
     }
 
-    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    function roundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
         ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -1077,7 +1227,7 @@
         }
         if (stroke) {
             ctx.strokeStyle = stroke;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = lineWidth || 2;
             ctx.stroke();
         }
     }

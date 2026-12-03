@@ -1592,7 +1592,7 @@ body {
     border-radius: var(--radius-md);
     overflow: hidden;
     border: 1px solid var(--border-strong);
-    background: #0f172a;
+    background: var(--bg-surface);
     margin-bottom: 14px;
 }
 
