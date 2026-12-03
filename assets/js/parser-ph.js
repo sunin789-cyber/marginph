@@ -14,22 +14,26 @@ window.MarginPH = window.MarginPH || {};
 
     // Known header matchers for Shopee PH (Order Income / My Income) and TikTok Shop PH (Settlement)
     const HEADER_PATTERNS = {
-        orderId: ['order id', 'order number', 'order sn', 'order/adjustment id', 'parent order id', 'order_id'],
-        date: ['payout completed date', 'order creation date', 'order created time', 'settlement time', 'order settled time', 'released date', 'date'],
-        sku: ['sku name', 'product name', 'seller sku', 'sku', 'item name', 'variation name'],
+        orderId: ['order id', 'order/adjustment id', 'order number', 'order sn', 'parent order id', 'order_id'],
+        viewBy: ['view by', 'row type', 'type'],
+        date: ['payout completed date', 'order settled time', 'settlement time', 'order creation date', 'order created time', 'released date', 'date'],
+        sku: ['sku name', 'product name', 'seller sku', 'variation name', 'sku', 'item name'],
         quantity: ['quantity', 'qty', 'item quantity', 'units'],
-        grossPrice: ['original product price', 'merchandise subtotal', 'gross item price', 'total product price', 'subtotal before seller discounts', 'gross sales', 'original price'],
-        sellerDiscount: ['product discount from seller', 'seller discount', 'seller absorbed discount', 'vouchers sponsored by seller', 'seller voucher', 'seller coin cashback'],
-        refundAmount: ['refund amount', 'return refund amount', 'buyer refund', 'refund'],
-        commissionFee: ['commission fee', 'platform commission fee', 'marketplace commission', 'tiktok shop commission fee'],
+        grossPrice: ['merchandise subtotal', 'original product price', 'subtotal before seller discounts', 'gross item price', 'total product price', 'product price', 'total revenue', 'gross sales', 'original price'],
+        sellerDiscount: ['product discount from seller', 'seller discount', 'seller discounts', 'seller absorbed discount', 'vouchers sponsored by seller', 'voucher sponsored by seller', 'seller voucher', 'seller coin cashback', 'seller absorbed coin cashback'],
+        refundAmount: ['refund amount', 'return refund amount', 'refund subtotal before seller discounts', 'buyer refund', 'refund'],
+        commissionFee: ['tiktok shop commission fee', 'platform commission fee', 'commission fee', 'marketplace commission', 'referral fee', 'affiliate commission'],
         transactionFee: ['transaction fee', 'payment fee', 'payment processing fee'],
-        serviceFee: ['service fee', 'shipping service fee', 'free shipping fee', 'program fee', 'seller growth', 'order processing fee', 'sfp service fee', 'mdv fee', 'live xtra'],
-        shippingGap: ['reverse shipping fee', 'shipping fee charged by logistics', 'actual shipping fee', 'seller shipping fee'],
+        serviceFee: ['service fee', 'shipping service fee', 'sfp service fee', 'free shipping fee', 'shipping fee program', 'program fee', 'seller growth', 'order processing fee', 'dynamic commission', 'mdv fee', 'live xtra'],
+        shippingGap: ['reverse shipping fee', 'shipping fee charged by logistics', 'shipping fee charged by logistic provider', 'actual shipping fee', 'seller shipping fee'],
         shippingPaidByBuyer: ['shipping fee paid by buyer', 'buyer paid shipping fee', 'customer shipping fee'],
-        shippingRebate: ['shipping rebate', 'shipping fee rebate', 'platform shipping subsidy'],
+        shippingRebate: ['shipping rebate', 'shipping fee rebate', 'shipping fee subsidy', 'platform shipping subsidy'],
         birWithholding: ['withholding tax', 'bir withholding', 'creditable withholding', 'cwt', 'tax withheld', '2307'],
-        netPayout: ['total released amount', 'total released', 'escrow amount', 'net payout', 'total settlement amount', 'settlement amount', 'net income']
+        netPayout: ['total released amount', 'total settlement amount', 'total released', 'escrow amount', 'net payout', 'settlement amount', 'net income']
     };
+
+    // Single-column fields (must pick ONLY the best priority match to never double-count)
+    const SINGLE_MATCH_FIELDS = new Set(['orderId', 'viewBy', 'date', 'sku', 'quantity', 'grossPrice', 'refundAmount', 'birWithholding', 'netPayout']);
 
     function normalizeHeader(h) {
         return String(h || '').toLowerCase().replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -89,15 +93,26 @@ window.MarginPH = window.MarginPH || {};
 
         for (const field in HEADER_PATTERNS) {
             const patterns = HEADER_PATTERNS[field];
-            // Collect all matching indices for multi-column fields like serviceFee/sellerDiscount
-            const matches = [];
-            normHeaders.forEach((nh, idx) => {
-                if (!nh) return;
-                if (patterns.some(p => nh.includes(p))) {
-                    matches.push(idx);
+            if (SINGLE_MATCH_FIELDS.has(field)) {
+                // Pick the single highest-priority pattern match (exact match first, then substring)
+                let bestIdx = -1;
+                for (const p of patterns) {
+                    const exactIdx = normHeaders.findIndex(nh => nh === p);
+                    if (exactIdx !== -1) { bestIdx = exactIdx; break; }
+                    const subIdx = normHeaders.findIndex(nh => nh && nh.includes(p));
+                    if (subIdx !== -1) { bestIdx = subIdx; break; }
                 }
-            });
-            mapping[field] = matches.length > 0 ? matches : [];
+                mapping[field] = bestIdx !== -1 ? [bestIdx] : [];
+            } else {
+                const matches = [];
+                normHeaders.forEach((nh, idx) => {
+                    if (!nh) return;
+                    if (patterns.some(p => nh.includes(p))) {
+                        matches.push(idx);
+                    }
+                });
+                mapping[field] = matches.length > 0 ? matches : [];
+            }
         }
         return mapping;
     }
@@ -175,18 +190,48 @@ window.MarginPH = window.MarginPH || {};
             return parseNumeric(row[indices[0]]);
         }
 
+        // Handle Shopee "View By" dual rows (Order summary row + child SKU rows) so we never double-count
+        const hasViewByCol = map.viewBy && map.viewBy.length > 0;
+        let hasOrderViewRows = false;
+        let hasSkuViewRows = false;
+        const skuLookupByOrderId = {};
+        if (hasViewByCol) {
+            parsedFile.rawDataRows.forEach((row) => {
+                const vb = getFirstText(row, 'viewBy', '').toLowerCase();
+                const oid = getFirstText(row, 'orderId', '');
+                if (vb === 'order') hasOrderViewRows = true;
+                if (vb === 'sku' || vb === 'item') {
+                    hasSkuViewRows = true;
+                    const sName = getFirstText(row, 'sku', '');
+                    if (oid && sName && !skuLookupByOrderId[oid]) {
+                        skuLookupByOrderId[oid] = sName;
+                    }
+                }
+            });
+        }
+        const dedupeShopeeDualRows = hasOrderViewRows && hasSkuViewRows;
+
         parsedFile.rawDataRows.forEach((row, i) => {
             const orderId = getFirstText(row, 'orderId', 'ORD-' + (1001 + i));
             // Skip summary/total footer rows
             if (/^(total|summary|grand total)/i.test(orderId)) return;
 
+            if (dedupeShopeeDualRows) {
+                const vb = getFirstText(row, 'viewBy', '').toLowerCase();
+                if (vb === 'sku' || vb === 'item') return; // Child SKU row already captured into parent Order row
+            }
+
             const dateStr = getFirstText(row, 'date', '2026-11');
-            const sku = getFirstText(row, 'sku', 'General Product');
+            let sku = getFirstText(row, 'sku', '');
+            if (!sku && skuLookupByOrderId[orderId]) {
+                sku = skuLookupByOrderId[orderId];
+            }
+            if (!sku) sku = 'General Product';
             const qty = Math.max(1, Math.round(Math.abs(getSignedFirst(row, 'quantity')) || 1));
 
-            let grossPrice = sumAbsFields(row, 'grossPrice');
+            let grossPrice = Math.abs(getSignedFirst(row, 'grossPrice'));
             const sellerDiscount = sumAbsFields(row, 'sellerDiscount');
-            const refundAmount = sumAbsFields(row, 'refundAmount');
+            const refundAmount = Math.abs(getSignedFirst(row, 'refundAmount'));
             const commissionFee = sumAbsFields(row, 'commissionFee');
             const transactionFee = sumAbsFields(row, 'transactionFee');
             const serviceFee = sumAbsFields(row, 'serviceFee');
@@ -196,7 +241,7 @@ window.MarginPH = window.MarginPH || {};
             const shippingRebate = sumAbsFields(row, 'shippingRebate');
             const netShippingLeak = Math.max(0, shippingCharged - shippingBuyer - shippingRebate);
 
-            let birWithholding = sumAbsFields(row, 'birWithholding');
+            let birWithholding = Math.abs(getSignedFirst(row, 'birWithholding'));
             let netPayout = getSignedFirst(row, 'netPayout');
 
             // If grossPrice column wasn't present, estimate from payout + fees
