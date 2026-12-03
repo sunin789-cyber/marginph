@@ -349,6 +349,7 @@
                         <span class="file-meta" id="loadedFileMeta">0 orders parsed</span>
                     </div>
                     <div class="file-bar-right">
+                        <button type="button" id="shareShockCardBtn" class="btn-primary btn-sm">📸 Share Fee Shock Card</button>
                         <button type="button" id="toggleMapperBtn" class="btn-outline btn-sm">⚙️ Map Columns</button>
                         <button type="button" id="exportCogsBtn" class="btn-outline btn-sm">💾 Backup COGS</button>
                         <button type="button" id="exportAuditCsvBtn" class="btn-secondary btn-sm">📥 Export Full Audit CSV</button>
@@ -742,6 +743,34 @@
             <div id="proActiveBar" class="pro-active-bar is-hidden">
                 <span>🎉 <strong>MarginPH Pro is Active</strong> on this browser!</span>
                 <button type="button" id="deactivateProBtn" class="btn-link">Switch back to Free</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Viral Shareable Fee Shock Card Modal (100% Privacy-Safe Canvas PNG) -->
+    <div id="shockCardModal" class="modal-backdrop is-hidden no-print" role="dialog" aria-modal="true" aria-labelledby="shockModalTitle">
+        <div class="modal-card modal-card-share">
+            <div class="modal-head">
+                <div>
+                    <span class="badge-pro-tag">PRIVACY-SAFE SHARE CARD</span>
+                    <h2 id="shockModalTitle" class="modal-title">Share Your Fee Shock Card</h2>
+                </div>
+                <button type="button" id="closeShockModalBtn" class="btn-close" aria-label="Close">✕</button>
+            </div>
+            <p class="card-sub share-desc">
+                Share your Shopee/TikTok fee reality on Facebook groups or Stories — product names are always hidden, and you can mask exact peso amounts below.
+            </p>
+            <label class="chip-toggle share-privacy-toggle">
+                <input type="checkbox" id="chkHideExactPesos" checked>
+                <span>🔒 Hide exact peso amounts (show % &amp; counts only)</span>
+            </label>
+            <div class="shock-canvas-wrap">
+                <canvas id="shockCardCanvas" width="1080" height="1080" class="shock-canvas"></canvas>
+            </div>
+            <div class="share-actions-row">
+                <button type="button" id="downloadShockPngBtn" class="btn-primary btn-full">
+                    📥 Download PNG for Facebook / Stories
+                </button>
             </div>
         </div>
     </div>

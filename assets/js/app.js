@@ -26,12 +26,14 @@
        INITIALIZATION
     ============================================================ */
     document.addEventListener('DOMContentLoaded', function () {
+        captureReferralCode();
         initTheme();
         initNavigation();
         initCalculator();
         initAnalyzer();
         initBirTaxHelper();
         initProModal();
+        initShockCardModal();
 
         // Check URL hash (#calculator, #analyzer, #tax)
         const hashTab = (location.hash || '').replace('#', '');
@@ -39,6 +41,24 @@
             switchTab(hashTab);
         }
     });
+
+    function captureReferralCode() {
+        try {
+            const params = new URLSearchParams(location.search);
+            const ref = (params.get('ref') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+            if (ref && ref.length >= 2 && ref.length <= 24) {
+                localStorage.setItem('marginph_ref_code', ref);
+            }
+        } catch (e) {}
+    }
+
+    function getReferralCode() {
+        try {
+            return localStorage.getItem('marginph_ref_code') || '';
+        } catch (e) {
+            return '';
+        }
+    }
 
     /* ============================================================
        THEME (LIGHT / DARK)
@@ -866,17 +886,200 @@
         $('selectedPlanLabel').textContent = `${planName} — ${amountStr}`;
         $('selectedPlanExactAmt').textContent = amountStr;
 
-        const subject = encodeURIComponent(`[MarginPH Pro] Payment Receipt — ${planName} (${amountStr})`);
+        const refCode = getReferralCode();
+        const refLine = refCode ? `- Partner / Coach Ref Code: ${refCode}\n` : '';
+        const subject = encodeURIComponent(`[MarginPH Pro] Payment Receipt — ${planName} (${amountStr})${refCode ? ' [REF:' + refCode + ']' : ''}`);
         const body = encodeURIComponent(
             `Hi MarginPH Team,\n\n` +
             `I just paid for MarginPH Pro via Maya / QR Ph (InstaPay).\n\n` +
             `- Selected Plan: ${planName} (${amountStr})\n` +
+            refLine +
             `- Payment App Used (Maya / GCash / Bank): \n` +
             `- Reference Number: \n` +
             `- Email for License Key: \n\n` +
             `(Please attach your transfer screenshot to this email. Thank you!)`
         );
         $('sendReceiptMailBtn').setAttribute('href', `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`);
+    }
+
+    /* ============================================================
+       VIRAL SHAREABLE FEE SHOCK CARD (1080x1080 CANVAS PNG)
+    ============================================================ */
+    function initShockCardModal() {
+        const openBtn = $('shareShockCardBtn');
+        const closeBtn = $('closeShockModalBtn');
+        const modal = $('shockCardModal');
+        const hideChk = $('chkHideExactPesos');
+        const dlBtn = $('downloadShockPngBtn');
+
+        if (openBtn) {
+            openBtn.addEventListener('click', () => {
+                if (!state.analytics) return;
+                modal.classList.remove('is-hidden');
+                drawShockCardCanvas();
+            });
+        }
+        if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.add('is-hidden'));
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.add('is-hidden');
+            });
+        }
+        if (hideChk) hideChk.addEventListener('change', drawShockCardCanvas);
+        if (dlBtn) {
+            dlBtn.addEventListener('click', () => {
+                const canvas = $('shockCardCanvas');
+                if (!canvas) return;
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = 'MarginPH_Fee_Shock_Card.png';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            });
+        }
+    }
+
+    function drawShockCardCanvas() {
+        const canvas = $('shockCardCanvas');
+        if (!canvas || !state.analytics) return;
+        const ctx = canvas.getContext('2d');
+        const W = 1080;
+        const H = 1080;
+        const a = state.analytics;
+        const s = a.summary;
+        const hidePesos = $('chkHideExactPesos') ? $('chkHideExactPesos').checked : true;
+        const platLabel = a.platform === 'tiktok' ? 'TikTok Shop PH' : 'Shopee PH';
+
+        // Background Gradient (Deep Slate Fintech)
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#0b1120');
+        bg.addColorStop(1, '#111827');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top Accent Bar
+        const topGrad = ctx.createLinearGradient(0, 0, W, 0);
+        topGrad.addColorStop(0, '#ee4d2d');
+        topGrad.addColorStop(0.5, '#f59e0b');
+        topGrad.addColorStop(1, '#059669');
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, 0, W, 14);
+
+        // Brand Pill
+        roundRect(ctx, 72, 68, 250, 56, 28, 'rgba(16, 185, 129, 0.16)', 'rgba(16, 185, 129, 0.45)');
+        ctx.fillStyle = '#34d399';
+        ctx.font = '800 26px Inter, sans-serif';
+        ctx.fillText('₱  MarginPH 2026', 100, 105);
+
+        // Privacy Pill
+        roundRect(ctx, 640, 68, 368, 56, 28, 'rgba(255,255,255,0.06)', 'rgba(255,255,255,0.16)');
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 22px Inter, sans-serif';
+        ctx.fillText('🔒 Privacy-Safe Seller Reality', 672, 104);
+
+        // Headline
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '900 54px Inter, sans-serif';
+        ctx.fillText(platLabel + ' took', 72, 225);
+
+        ctx.fillStyle = '#f87171';
+        ctx.font = '900 124px Inter, sans-serif';
+        ctx.fillText(s.effectiveFeeRate.toFixed(1) + '%', 72, 355);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 40px Inter, sans-serif';
+        ctx.fillText('of my gross sales in fees & deductions.', 72, 422);
+
+        // Alert Callout Card
+        roundRect(ctx, 72, 470, 936, 118, 22, 'rgba(239, 68, 68, 0.14)', 'rgba(239, 68, 68, 0.45)');
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = '800 32px Inter, sans-serif';
+        const alertLine = s.lossOrderCount > 0
+            ? `🚨 ${s.lossOrderCount} out of ${s.orderCount} orders LOST money (${s.returnedCount} RTS/Returns)`
+            : `✅ Checked ${s.orderCount} orders — 0 loss-making orders detected!`;
+        ctx.fillText(alertLine, 108, 540);
+
+        // 3 Metric Cards
+        const grossText = hidePesos ? '₱ •••,••• (Hidden)' : M.formatPHP(s.grossSales);
+        const feeText = hidePesos ? s.effectiveFeeRate.toFixed(1) + '% Deducted' : M.formatPHP(s.totalPlatformFees);
+        const profitText = hidePesos ? s.netMarginPct.toFixed(1) + '% Net Margin' : M.formatPHP(s.totalTrueProfit, true);
+
+        const cards = [
+            { label: 'GROSS SALES', val: grossText, color: '#f8fafc' },
+            { label: 'PLATFORM FEES', val: feeText, color: '#fbbf24' },
+            { label: 'TRUE NET MARGIN', val: profitText, color: s.netMarginPct >= 0 ? '#34d399' : '#f87171' }
+        ];
+
+        cards.forEach((c, idx) => {
+            const cx = 72 + idx * 320;
+            roundRect(ctx, cx, 622, 296, 160, 20, 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0.12)');
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '800 20px Inter, sans-serif';
+            ctx.fillText(c.label, cx + 26, 672);
+            ctx.fillStyle = c.color;
+            ctx.font = '900 32px Inter, sans-serif';
+            ctx.fillText(c.val, cx + 26, 738);
+        });
+
+        // Stacked Horizontal Fee Bar
+        const barY = 824;
+        const barW = 936;
+        const barH = 44;
+        const totalForBar = Math.max(1, s.grossSales);
+        const segs = [
+            { val: Math.max(0, s.totalTrueProfit), color: '#10b981', name: 'Net Profit' },
+            { val: Math.max(0, s.totalCogs), color: '#64748b', name: 'COGS' },
+            { val: Math.max(0, s.totalPlatformFees), color: '#ef4444', name: 'Platform Fees' },
+            { val: Math.max(0, s.totalBirWithholding), color: '#38bdf8', name: 'BIR 0.5%' }
+        ];
+        let curX = 72;
+        segs.forEach(seg => {
+            const w = Math.max(4, (seg.val / totalForBar) * barW);
+            ctx.fillStyle = seg.color;
+            ctx.fillRect(curX, barY, Math.min(w, 72 + barW - curX), barH);
+            curX += w;
+        });
+
+        // Legend row
+        const legX = [72, 310, 520, 810];
+        segs.forEach((seg, idx) => {
+            const pct = ((seg.val / totalForBar) * 100).toFixed(1) + '%';
+            ctx.fillStyle = seg.color;
+            ctx.fillRect(legX[idx], 892, 18, 18);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '700 22px Inter, sans-serif';
+            ctx.fillText(`${seg.name} ${pct}`, legX[idx] + 28, 909);
+        });
+
+        // Footer Viral Watermark
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(72, 956, 936, 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 24px Inter, sans-serif';
+        ctx.fillText('Checked free & 100% offline in browser at', 72, 1018);
+        ctx.fillStyle = '#34d399';
+        ctx.font = '900 32px Inter, sans-serif';
+        ctx.fillText('marginph.pages.dev', 625, 1020);
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+        if (fill) {
+            ctx.fillStyle = fill;
+            ctx.fill();
+        }
+        if (stroke) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
     }
 
     function openProModal() {

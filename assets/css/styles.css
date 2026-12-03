@@ -1574,6 +1574,39 @@ body {
     font-size: 12.5px;
 }
 
+/* Viral Fee Shock Card Modal */
+.modal-card-share {
+    max-width: 500px;
+}
+
+.share-desc {
+    margin-bottom: 12px;
+}
+
+.share-privacy-toggle {
+    margin-bottom: 12px;
+}
+
+.shock-canvas-wrap {
+    width: 100%;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: #0f172a;
+    margin-bottom: 14px;
+}
+
+.shock-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.share-actions-row {
+    display: flex;
+    gap: 8px;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 980px) {
     .privacy-pill, .main-tabs {
