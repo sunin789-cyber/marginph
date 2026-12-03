@@ -359,6 +359,7 @@
                     <div class="file-bar-right">
                         <button type="button" id="shareShockCardBtn" class="btn-primary btn-sm">📸 Share Fee Shock Card</button>
                         <button type="button" id="toggleMapperBtn" class="btn-outline btn-sm">⚙️ Map Columns</button>
+                        <button type="button" id="reportHeadersBtn" class="btn-outline btn-sm" title="Send ONLY column header names (zero sales or customer data) to mdeveloper@kakao.com">📩 Fix My Format</button>
                         <button type="button" id="exportCogsBtn" class="btn-outline btn-sm">💾 Backup COGS</button>
                         <button type="button" id="exportAuditCsvBtn" class="btn-secondary btn-sm">📥 Export Full Audit CSV</button>
                     </div>
@@ -367,8 +368,14 @@
                 <!-- Optional Manual Column Mapper Panel -->
                 <div id="columnMapperPanel" class="card mapper-panel is-hidden no-print">
                     <div class="card-head">
-                        <h3 class="card-title">Manual Column Mapper (Use if your export has custom column names)</h3>
-                        <button type="button" id="applyMappingBtn" class="btn-primary btn-sm">Apply Mapping</button>
+                        <div>
+                            <h3 class="card-title">Manual Column Mapper (Use if your export has custom column names)</h3>
+                            <p class="card-sub">File columns not matching automatically? Send us ONLY your header names (no sales/order data) and we'll add instant support.</p>
+                        </div>
+                        <div class="mapper-head-actions">
+                            <button type="button" id="copyHeadersOnlyBtn" class="btn-outline btn-sm">📋 Copy Headers Only</button>
+                            <button type="button" id="applyMappingBtn" class="btn-primary btn-sm">Apply Mapping</button>
+                        </div>
                     </div>
                     <div id="mapperGrid" class="mapper-grid"></div>
                 </div>

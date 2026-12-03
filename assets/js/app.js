@@ -366,6 +366,8 @@
         });
 
         $('applyMappingBtn').addEventListener('click', applyCustomColumnMapping);
+        $('reportHeadersBtn').addEventListener('click', openHeadersReportEmail);
+        $('copyHeadersOnlyBtn').addEventListener('click', copyHeadersOnlyToClipboard);
 
         $('exportCogsBtn').addEventListener('click', exportCogsJson);
         $('exportAuditCsvBtn').addEventListener('click', exportAuditCsv);
@@ -400,10 +402,55 @@
                 state.customMapping = null;
                 refreshAnalyticsUI();
             } catch (err) {
-                alert('Could not parse file: ' + err.message);
+                alert('Could not parse file: ' + err.message + '\n\nNeed help? Email ONLY your column header names (no sales data) to ' + SUPPORT_EMAIL + ' and we will add support!');
             }
         };
         reader.readAsArrayBuffer(file);
+    }
+
+    function buildHeadersOnlySummary() {
+        if (!state.parsedFile) return '';
+        const pf = state.parsedFile;
+        const ext = (pf.fileName.split('.').pop() || 'xlsx').toLowerCase();
+        const headerLines = (pf.headers || [])
+            .map((h, i) => `${i + 1}. ${String(h || '(blank)').trim()}`)
+            .join('\n');
+        return (
+            `Hi MarginPH Team,\n\n` +
+            `Please add or improve automatic column mapping for my export format.\n` +
+            `(Privacy Note: This report contains ONLY column header names — ZERO sales numbers, ZERO order IDs, ZERO customer data.)\n\n` +
+            `- File Type: .${ext}\n` +
+            `- Detected Platform: ${pf.platform}\n` +
+            `- Sheet Name: ${pf.sheetName}\n\n` +
+            `Column Headers:\n${headerLines}\n\n` +
+            `Notes (what looked wrong, if any): \n`
+        );
+    }
+
+    function openHeadersReportEmail() {
+        if (!state.parsedFile) return;
+        const bodyText = buildHeadersOnlySummary();
+        const subject = encodeURIComponent(`[MarginPH Format Request] ${state.parsedFile.platform.toUpperCase()} Column Headers Only`);
+        const body = encodeURIComponent(bodyText);
+        // Also reveal mapper panel so webmail users see the Copy Headers button
+        $('columnMapperPanel').classList.remove('is-hidden');
+        location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+    }
+
+    function copyHeadersOnlyToClipboard() {
+        if (!state.parsedFile) return;
+        const text = `To: ${SUPPORT_EMAIL}\n\n` + buildHeadersOnlySummary();
+        const btn = $('copyHeadersOnlyBtn');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = '✓ Headers Copied! Email to mdeveloper@kakao.com';
+                setTimeout(() => { btn.textContent = '📋 Copy Headers Only'; }, 3000);
+            }).catch(() => {
+                prompt('Copy headers only (no sales data) and email to ' + SUPPORT_EMAIL, text);
+            });
+        } else {
+            prompt('Copy headers only (no sales data) and email to ' + SUPPORT_EMAIL, text);
+        }
     }
 
     function loadDemoDataset() {

@@ -22,7 +22,7 @@ window.MarginPH = window.MarginPH || {};
         grossPrice: ['merchandise subtotal', 'original product price', 'subtotal before seller discounts', 'gross item price', 'total product price', 'product price', 'total revenue', 'gross sales', 'original price'],
         sellerDiscount: ['product discount from seller', 'seller discount', 'seller discounts', 'seller absorbed discount', 'vouchers sponsored by seller', 'voucher sponsored by seller', 'seller voucher', 'seller coin cashback', 'seller absorbed coin cashback'],
         refundAmount: ['refund amount', 'return refund amount', 'refund subtotal before seller discounts', 'buyer refund', 'refund'],
-        commissionFee: ['tiktok shop commission fee', 'platform commission fee', 'commission fee', 'marketplace commission', 'referral fee', 'affiliate commission'],
+        commissionFee: ['tiktok shop commission fee', 'platform commission fee', 'commission fee', 'ams commission fee', 'ams commission', 'marketplace commission', 'referral fee', 'affiliate commission'],
         transactionFee: ['transaction fee', 'payment fee', 'payment processing fee'],
         serviceFee: ['service fee', 'shipping service fee', 'sfp service fee', 'free shipping fee', 'shipping fee program', 'program fee', 'seller growth', 'order processing fee', 'dynamic commission', 'mdv fee', 'live xtra'],
         shippingGap: ['reverse shipping fee', 'shipping fee charged by logistics', 'shipping fee charged by logistic provider', 'actual shipping fee', 'seller shipping fee'],

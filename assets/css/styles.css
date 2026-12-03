@@ -900,6 +900,12 @@ body {
     gap: 10px;
 }
 
+.mapper-head-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
 .shock-banner {
     display: flex;
     align-items: center;
