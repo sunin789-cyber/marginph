@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarginPH — 2026 Shopee &amp; TikTok Shop PH Fee Calculator, Excel Profit Analyzer &amp; BIR 2307 Helper</title>
+    <meta name="description" content="Free 100% browser-local Shopee Philippines &amp; TikTok Shop PH seller fee calculator, settlement Excel/CSV analyzer, and BIR RR 16-2023 Form 2307 &amp; 8% tax simulator. Zero file upload.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta property="og:title" content="MarginPH — 2026 Shopee &amp; TikTok Shop PH Fee Calculator &amp; BIR 2307 Helper">
+    <meta property="og:description" content="100% browser-local Shopee PH &amp; TikTok Shop settlement Excel analyzer. Expose hidden fees, catch loss-making SKUs, and compare BIR 8% vs Graduated tax in 10 seconds.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <!-- SheetJS for 100% client-side Excel/CSV parsing -->
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js for visual fee & profit breakdown -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <!-- MarginPH Modules -->
+    <script defer src="assets/js/fees-ph-2026.js"></script>
+    <script defer src="assets/js/parser-ph.js"></script>
+    <script defer src="assets/js/app.js"></script>
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="topbar no-print">
+        <div class="topbar-inner">
+            <div class="brand-group">
+                <a href="#calculator" class="brand-logo">
+                    <span class="brand-mark">₱</span>
+                    <span class="brand-name">Margin<span class="brand-accent">PH</span></span>
+                </a>
+                <span class="badge-year">2026 PH Rates</span>
+                <span class="privacy-pill" title="All Excel &amp; CSV files are processed strictly inside your browser memory. Zero data is sent to any server.">
+                    🔒 100% Browser-Local
+                </span>
+            </div>
+
+            <nav class="main-tabs" role="tablist" aria-label="Primary sections">
+                <button type="button" class="tab-btn is-active" data-tab="calculator" role="tab" aria-selected="true">
+                    ⚡ Fee &amp; Pricing Calculator
+                </button>
+                <button type="button" class="tab-btn" data-tab="analyzer" role="tab" aria-selected="false">
+                    📊 Excel / CSV Analyzer
+                </button>
+                <button type="button" class="tab-btn" data-tab="tax" role="tab" aria-selected="false">
+                    🧾 BIR 2307 &amp; Tax Helper
+                </button>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" id="themeToggleBtn" class="btn-icon" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+                    🌙
+                </button>
+                <button type="button" id="openProBtn" class="btn-pro">
+                    <span id="proBtnLabel">👑 Unlock Pro</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Sticky Sub-Navigation -->
+    <nav class="mobile-tabs no-print" aria-label="Mobile sections">
+        <button type="button" class="mob-tab-btn is-active" data-tab="calculator">
+            <span>⚡</span><span>Calculator</span>
+        </button>
+        <button type="button" class="mob-tab-btn" data-tab="analyzer">
+            <span>📊</span><span>Excel Analyzer</span>
+        </button>
+        <button type="button" class="mob-tab-btn" data-tab="tax">
+            <span>🧾</span><span>BIR 2307 Tax</span>
+        </button>
+    </nav>
+
+    <main class="app-shell">
+        <!-- =======================================================
+             TAB 1: 2026 SHOPEE & TIKTOK SHOP PH PROFIT CALCULATOR
+        ======================================================== -->
+        <section id="tab-calculator" class="tab-panel is-active">
+            <div class="hero-compact no-print">
+                <div>
+                    <h1 class="hero-title">2026 Philippine E-Commerce Fee &amp; True Margin Calculator</h1>
+                    <p class="hero-sub">
+                        Stop falling for the <strong>Payout Illusion</strong>. Calculate exact Shopee PH &amp; TikTok Shop PH deductions—including Transaction Fee (2.24%), OPF (₱5), MDV, Live Xtra, and BIR 0.5% Withholding Tax (RR 16-2023).
+                    </p>
+                </div>
+                <div class="platform-switch" role="group" aria-label="Platform selector">
+                    <button type="button" class="plat-btn is-active" data-platform="shopee">
+                        <span class="dot-shopee"></span> Shopee PH
+                    </button>
+                    <button type="button" class="plat-btn" data-platform="tiktok">
+                        <span class="dot-tiktok"></span> TikTok Shop PH
+                    </button>
+                </div>
+            </div>
+
+            <div class="calc-grid">
+                <!-- Left Column: Inputs -->
+                <div class="card">
+                    <div class="card-head">
+                        <h2 class="card-title">1. Product Pricing &amp; Costs</h2>
+                        <button type="button" id="resetCalcBtn" class="btn-link">Reset defaults</button>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="field">
+                            <label for="calcSellerType">Seller Type</label>
+                            <select id="calcSellerType" class="input">
+                                <option value="marketplace">Marketplace (Regular / Preferred)</option>
+                                <option value="mall">Mall Seller</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="calcCategory">Category Preset (2026 Rates)</label>
+                            <select id="calcCategory" class="input"></select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="field">
+                            <label for="calcSellingPrice">Selling Price (₱)</label>
+                            <input type="number" id="calcSellingPrice" class="input input-lg" value="499" min="0" step="1">
+                        </div>
+                        <div class="field">
+                            <label for="calcCogs">Product Cost / COGS (₱)</label>
+                            <input type="number" id="calcCogs" class="input input-lg" value="165" min="0" step="1">
+                        </div>
+                        <div class="field">
+                            <label for="calcPackaging">Packaging / Pouch (₱)</label>
+                            <input type="number" id="calcPackaging" class="input input-lg" value="12" min="0" step="1">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="field">
+                            <label for="calcSellerVoucher">Seller-Funded Voucher (₱)</label>
+                            <input type="number" id="calcSellerVoucher" class="input" value="0" min="0" step="1">
+                        </div>
+                        <div class="field">
+                            <label for="calcBuyerShipping">Buyer-Paid Shipping (₱) <span class="hint-inline">for 2.24% Tx fee</span></label>
+                            <input type="number" id="calcBuyerShipping" class="input" value="45" min="0" step="1">
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <div class="card-head">
+                        <h2 class="card-title">2. Platform Deductions &amp; Programs (Editable)</h2>
+                    </div>
+
+                    <div class="form-row-4">
+                        <div class="field">
+                            <label for="calcCommRate">Commission (%)</label>
+                            <input type="number" id="calcCommRate" class="input" value="9.5" min="0" max="50" step="0.1">
+                        </div>
+                        <div class="field">
+                            <label for="calcTxRate">Transaction (%)</label>
+                            <input type="number" id="calcTxRate" class="input" value="2.24" min="0" max="20" step="0.01">
+                        </div>
+                        <div class="field">
+                            <label for="calcShipProgRate">Ship / FSP (%)</label>
+                            <input type="number" id="calcShipProgRate" class="input" value="5.0" min="0" max="20" step="0.1">
+                        </div>
+                        <div class="field">
+                            <label for="calcOpfFlat">OPF Flat (₱)</label>
+                            <input type="number" id="calcOpfFlat" class="input" value="5" min="0" max="100" step="1">
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="field">
+                            <label for="calcGrowthRate">Seller Growth (%)</label>
+                            <input type="number" id="calcGrowthRate" class="input" value="1.5" min="0" max="10" step="0.1">
+                        </div>
+                        <div class="field">
+                            <label for="calcAcosRate">Ads Spend / ACOS (%)</label>
+                            <input type="number" id="calcAcosRate" class="input" value="8" min="0" max="60" step="0.5">
+                        </div>
+                        <div class="field">
+                            <label for="calcRtsRate">RTS / Return Buffer (%)</label>
+                            <input type="number" id="calcRtsRate" class="input" value="2" min="0" max="30" step="0.5">
+                        </div>
+                    </div>
+
+                    <div class="toggle-grid">
+                        <label class="chip-toggle">
+                            <input type="checkbox" id="chkMdv" checked>
+                            <span>Mega Discount (MDV 4%, cap ₱200)</span>
+                        </label>
+                        <label class="chip-toggle" id="wrapLiveXtra">
+                            <input type="checkbox" id="chkLiveXtra">
+                            <span>Live Xtra (3.36%, cap ₱100)</span>
+                        </label>
+                        <label class="chip-toggle" id="wrapSpayLater">
+                            <input type="checkbox" id="chkSpayLater">
+                            <span>SPayLater 0% Promo (+3%)</span>
+                        </label>
+                        <label class="chip-toggle chip-bir">
+                            <input type="checkbox" id="chkBirCwt" checked>
+                            <span>BIR 0.5% Withholding (RR 16-2023)</span>
+                        </label>
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- Reverse Pricing Solver -->
+                    <div class="reverse-box">
+                        <div class="reverse-head">
+                            <div>
+                                <div class="reverse-title">🎯 Reverse Pricing Solver</div>
+                                <div class="reverse-sub">Want a guaranteed net margin after ALL platform fees?</div>
+                            </div>
+                            <div class="reverse-target-wrap">
+                                <label for="targetMarginRange">Target Margin:</label>
+                                <strong id="targetMarginDisplay" class="num-accent">30%</strong>
+                            </div>
+                        </div>
+                        <input type="range" id="targetMarginRange" class="range-slider" min="5" max="65" value="30" step="1">
+                        <div class="reverse-result-row">
+                            <div id="reverseResultText" class="reverse-output">
+                                Set selling price to <strong>₱549</strong> to net 30% margin.
+                            </div>
+                            <button type="button" id="applyRecPriceBtn" class="btn-secondary btn-sm">
+                                Apply Price ↗
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Live Profit Receipt -->
+                <div class="calc-sidebar">
+                    <div class="card card-sticky">
+                        <div class="profit-hero" id="profitHeroBox">
+                            <div class="profit-hero-label">True Net Profit (Cash After All Costs)</div>
+                            <div class="profit-hero-value" id="outNetProfit">₱0.00</div>
+                            <div class="profit-badges">
+                                <span class="metric-pill" id="outMarginPill">Margin: 0.0%</span>
+                                <span class="metric-pill" id="outRoiPill">ROI: 0%</span>
+                                <span class="metric-pill metric-pill-warn" id="outFeePctPill">Fees: 0.0%</span>
+                            </div>
+                        </div>
+
+                        <div class="receipt-list">
+                            <div class="receipt-row receipt-strong">
+                                <span>Net Item Price (after voucher)</span>
+                                <span id="outNetPrice" class="num">₱0.00</span>
+                            </div>
+                            <div class="receipt-row receipt-deduct">
+                                <span>Commission Fee</span>
+                                <span id="outCommFee" class="num">-₱0.00</span>
+                            </div>
+                            <div class="receipt-row receipt-deduct">
+                                <span>Transaction Fee (2.24%)</span>
+                                <span id="outTxFee" class="num">-₱0.00</span>
+                            </div>
+                            <div class="receipt-row receipt-deduct">
+                                <span>Shipping / FSP + OPF + Growth</span>
+                                <span id="outShipOpfFee" class="num">-₱0.00</span>
+                            </div>
+                            <div class="receipt-row receipt-deduct" id="rowProgFees">
+                                <span>Optional Programs (MDV/Live/SPay)</span>
+                                <span id="outProgFee" class="num">-₱0.00</span>
+                            </div>
+                            <div class="receipt-row receipt-bir">
+                                <span>BIR 0.5% Withholding <small>(Form 2307 Credit)</small></span>
+                                <span id="outBirFee" class="num">-₱0.00</span>
+                            </div>
+                            <div class="receipt-row receipt-subtotal">
+                                <span>Est. Bank Payout (Escrow Released)</span>
+                                <span id="outBankPayout" class="num">₱0.00</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>COGS + Packaging</span>
+                                <span id="outCogsPack" class="num">-₱0.00</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Ads (ACOS) + RTS Buffer</span>
+                                <span id="outAdsRts" class="num">-₱0.00</span>
+                            </div>
+                            <div class="receipt-row receipt-meta">
+                                <span>Break-Even ROAS</span>
+                                <span id="outBreakEvenRoas" class="num">0.00x</span>
+                            </div>
+                        </div>
+
+                        <div class="chart-wrap-sm">
+                            <canvas id="unitBreakdownChart" height="170"></canvas>
+                        </div>
+
+                        <div class="cta-bridge">
+                            <div class="cta-bridge-text">
+                                Have dozens or hundreds of orders? Upload your real settlement report next.
+                            </div>
+                            <button type="button" class="btn-primary btn-full" data-goto="analyzer">
+                                📊 Analyze My Shopee / TikTok Excel ➔
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             TAB 2: 100% LOCAL EXCEL / CSV SETTLEMENT ANALYZER
+        ======================================================== -->
+        <section id="tab-analyzer" class="tab-panel">
+            <div class="hero-compact no-print">
+                <div>
+                    <h1 class="hero-title">Shopee &amp; TikTok Shop Settlement Excel / CSV Analyzer</h1>
+                    <p class="hero-sub">
+                        Drop your Seller Centre <strong>Order Income / Settlement report (.xlsx or .csv)</strong>. Instantly expose hidden platform fees, fix broken Excel Order IDs, and catch SKUs losing money.
+                    </p>
+                </div>
+                <div class="analyzer-top-actions">
+                    <button type="button" id="loadSampleBtn" class="btn-secondary">
+                        ⚡ Load 35-Order PH Demo File
+                    </button>
+                    <button type="button" id="syncToBirBtn" class="btn-primary" disabled>
+                        🧾 Send Totals to BIR Helper ➔
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload Dropzone -->
+            <div id="dropzone" class="dropzone no-print">
+                <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" hidden>
+                <div class="dropzone-icon">📂</div>
+                <div class="dropzone-title">Drag &amp; drop your Shopee PH or TikTok Shop PH report here</div>
+                <div class="dropzone-sub">
+                    Supports <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code> from <em>Seller Centre ➔ My Income / Finance ➔ Settlement</em>
+                </div>
+                <div class="dropzone-btns">
+                    <button type="button" id="browseFileBtn" class="btn-primary">Choose File</button>
+                    <button type="button" id="dropSampleBtn" class="btn-outline">Or Try Instant Demo Data</button>
+                </div>
+                <div class="dropzone-trust">
+                    🔒 <strong>Zero Upload Guarantee:</strong> Parsed 100% in your browser via SheetJS. Disconnect your Wi-Fi and it still works.
+                </div>
+            </div>
+
+            <!-- Analyzer Results Container (Hidden until file or demo loaded) -->
+            <div id="analyzerResults" class="analyzer-results is-hidden">
+                <!-- File Status & Column Mapper Toggle -->
+                <div class="file-bar no-print">
+                    <div class="file-bar-left">
+                        <span class="badge-platform" id="detectedPlatformBadge">SHOPEE PH</span>
+                        <strong id="loadedFileName">report.xlsx</strong>
+                        <span class="file-meta" id="loadedFileMeta">0 orders parsed</span>
+                    </div>
+                    <div class="file-bar-right">
+                        <button type="button" id="toggleMapperBtn" class="btn-outline btn-sm">⚙️ Map Columns</button>
+                        <button type="button" id="exportCogsBtn" class="btn-outline btn-sm">💾 Backup COGS</button>
+                        <button type="button" id="exportAuditCsvBtn" class="btn-secondary btn-sm">📥 Export Full Audit CSV</button>
+                    </div>
+                </div>
+
+                <!-- Optional Manual Column Mapper Panel -->
+                <div id="columnMapperPanel" class="card mapper-panel is-hidden no-print">
+                    <div class="card-head">
+                        <h3 class="card-title">Manual Column Mapper (Use if your export has custom column names)</h3>
+                        <button type="button" id="applyMappingBtn" class="btn-primary btn-sm">Apply Mapping</button>
+                    </div>
+                    <div id="mapperGrid" class="mapper-grid"></div>
+                </div>
+
+                <!-- Shock Alert Banner -->
+                <div id="shockBanner" class="shock-banner">
+                    <div class="shock-icon">🚨</div>
+                    <div class="shock-content" id="shockBannerText"></div>
+                </div>
+
+                <!-- 4 Main KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Gross Sales <span class="kpi-hint">(BIR Tax Basis)</span></div>
+                        <div class="kpi-value num" id="kpiGrossSales">₱0.00</div>
+                        <div class="kpi-sub" id="kpiOrderCount">0 orders (0 RTS/Returns)</div>
+                    </div>
+                    <div class="kpi-card kpi-warn">
+                        <div class="kpi-label">Total Platform Deductions</div>
+                        <div class="kpi-value num" id="kpiTotalFees">₱0.00</div>
+                        <div class="kpi-sub" id="kpiFeeRate">0.0% of Gross Sales</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Net Bank Payout Released</div>
+                        <div class="kpi-value num" id="kpiNetPayout">₱0.00</div>
+                        <div class="kpi-sub" id="kpiBirWithheld">BIR 0.5% Credit: ₱0.00</div>
+                    </div>
+                    <div class="kpi-card kpi-profit" id="kpiProfitCard">
+                        <div class="kpi-label">True Net Profit <span class="kpi-hint">(After COGS)</span></div>
+                        <div class="kpi-value num" id="kpiTrueProfit">₱0.00</div>
+                        <div class="kpi-sub" id="kpiNetMargin">0.0% Net Margin</div>
+                    </div>
+                </div>
+
+                <!-- Charts + Loss Summary Row -->
+                <div class="analytics-2col">
+                    <div class="card">
+                        <div class="card-head">
+                            <h3 class="card-title">Where Your Money Went (Fee Breakdown)</h3>
+                        </div>
+                        <div class="chart-wrap-md">
+                            <canvas id="settlementDonutChart" height="220"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h3 class="card-title">Profitability by SKU (Lowest Margin First)</h3>
+                        </div>
+                        <div class="chart-wrap-md">
+                            <canvas id="skuBarChart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SKU COGS & Profitability Table -->
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h3 class="card-title">SKU Profitability &amp; COGS Manager</h3>
+                            <p class="card-sub">Enter your Product Cost (COGS) &amp; Packaging once — saved automatically in your browser to catch loss-making SKUs.</p>
+                        </div>
+                        <span class="badge-free-limit" id="skuLimitBadge">Free: 5 SKUs editable</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>SKU / Product Name</th>
+                                    <th class="num-col">Qty</th>
+                                    <th class="num-col">Gross Sales</th>
+                                    <th class="num-col">Platform Fees</th>
+                                    <th class="num-col">Unit COGS (₱)</th>
+                                    <th class="num-col">Pack (₱)</th>
+                                    <th class="num-col">True Net Profit</th>
+                                    <th class="num-col">Margin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="skuTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Order-Level Audit Table (Freemium Gate) -->
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h3 class="card-title">Order-by-Order Audit Log (Text-Safe Order IDs)</h3>
+                            <p class="card-sub">Fixes Shopee's broken <code>1.23E+14</code> Excel Order ID bug and flags individual loss-making or RTS orders.</p>
+                        </div>
+                        <div class="filter-pills no-print">
+                            <button type="button" class="filter-pill is-active" data-order-filter="all">All Orders</button>
+                            <button type="button" class="filter-pill" data-order-filter="loss">🚨 Loss-Makers Only</button>
+                            <button type="button" class="filter-pill" data-order-filter="rts">↩️ Returns / RTS</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>SKU</th>
+                                    <th class="num-col">Gross</th>
+                                    <th class="num-col">Fees</th>
+                                    <th class="num-col">BIR 0.5%</th>
+                                    <th class="num-col">Payout</th>
+                                    <th class="num-col">True Profit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pro Gate Bar for Free Users -->
+                    <div id="ordersProGate" class="pro-gate-bar is-hidden no-print">
+                        <div class="pro-gate-info">
+                            <strong>🔒 Showing 5 of <span id="hiddenOrderCount">0</span> orders.</strong>
+                            Unlock MarginPH Pro (₱199/mo Early Bird) to inspect every loss-making order, edit unlimited SKU COGS, and export full BIR 2307 audit sheets.
+                        </div>
+                        <button type="button" class="btn-pro" id="gateUnlockBtn">👑 Unlock All Rows</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             TAB 3: BIR FORM 2307 & PH ONLINE SELLER TAX HELPER
+        ======================================================== -->
+        <section id="tab-tax" class="tab-panel">
+            <div class="hero-compact no-print">
+                <div>
+                    <h1 class="hero-title">BIR Form 2307 &amp; Online Seller Tax Helper (PH 2026)</h1>
+                    <p class="hero-sub">
+                        Compare <strong>8% Flat Income Tax</strong> vs <strong>Graduated + 40% OSD</strong> vs <strong>Itemized Deductions</strong>, track your ₱500,000 RR 16-2023 exemption limit, and deduct your Form 2307 tax credits accurately.
+                    </p>
+                </div>
+                <button type="button" id="printBirBtn" class="btn-secondary">
+                    🖨️ Print / Save BIR Summary PDF
+                </button>
+            </div>
+
+            <div class="tax-grid">
+                <!-- Inputs Card -->
+                <div class="card">
+                    <div class="card-head">
+                        <h2 class="card-title">1. Enter Annualized or Quarterly Figures</h2>
+                        <span id="birSyncBadge" class="badge-sync is-hidden">✓ Synced from Analyzer</span>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="field">
+                            <label for="birPeriodMode">Input Basis</label>
+                            <select id="birPeriodMode" class="input">
+                                <option value="annual">Full Year Estimate (12 Months)</option>
+                                <option value="quarterly">Single Quarter (×4 Annualized)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="birTaxpayerType">Taxpayer Classification</label>
+                            <select id="birTaxpayerType" class="input">
+                                <option value="pure">Purely Self-Employed (₱250k Exempt)</option>
+                                <option value="mixed">Mixed Income Earner (Employed + Seller)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="field">
+                            <label for="birGrossSales">Gross Sales (₱) <span class="hint-inline">Before platform fees!</span></label>
+                            <input type="number" id="birGrossSales" class="input input-lg" value="1200000" min="0" step="1000">
+                        </div>
+                        <div class="field">
+                            <label for="birExpenses">Total COGS + Platform Fees + Ads (₱)</label>
+                            <input type="number" id="birExpenses" class="input input-lg" value="780000" min="0" step="1000">
+                        </div>
+                        <div class="field">
+                            <label for="birForm2307">Total Form 2307 Credits (₱) <span class="hint-inline">0.5% withheld</span></label>
+                            <input type="number" id="birForm2307" class="input input-lg" value="6000" min="0" step="100">
+                        </div>
+                    </div>
+
+                    <div class="info-callout">
+                        <strong>⚠️ #1 BIR Filing Trap for Online Sellers:</strong> Under the 8% flat tax option, BIR requires you to declare <strong>Gross Sales</strong> (original product price), <em>not</em> your Net Bank Payout. Your Form 2307 (0.5% withheld by Shopee/TikTok/Lazada) is deducted directly from your tax payable—it is <strong>not</strong> an extra expense!
+                    </div>
+
+                    <!-- ₱500,000 Sworn Declaration Exemption Gauge -->
+                    <div class="gauge-box">
+                        <div class="gauge-head">
+                            <span class="gauge-title">RR No. 16-2023 Sworn Declaration Exemption Tracker (₱500,000/yr)</span>
+                            <strong id="swornStatusBadge" class="gauge-badge">Checking...</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div id="swornProgressBar" class="progress-fill"></div>
+                        </div>
+                        <div class="gauge-foot" id="swornFootText"></div>
+                    </div>
+
+                    <!-- ₱3,000,000 VAT Threshold Gauge -->
+                    <div class="gauge-box">
+                        <div class="gauge-head">
+                            <span class="gauge-title">Non-VAT / 8% Eligibility Threshold (₱3,000,000/yr)</span>
+                            <strong id="vatStatusBadge" class="gauge-badge">Checking...</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div id="vatProgressBar" class="progress-fill progress-fill-sky"></div>
+                        </div>
+                        <div class="gauge-foot" id="vatFootText"></div>
+                    </div>
+                </div>
+
+                <!-- 3-Regime Comparison -->
+                <div class="tax-compare-grid" id="taxCompareGrid">
+                    <div class="tax-card" id="cardTaxFlat8">
+                        <div class="tax-card-tag" id="tagFlat8">Option A</div>
+                        <h3 class="tax-card-title">8% Flat Income Tax</h3>
+                        <p class="tax-card-desc">In lieu of 3% Percentage Tax. Best for high-margin sellers (&gt;40% net margin).</p>
+                        <div class="tax-amount num" id="valTaxFlat8">₱0.00</div>
+                        <div class="tax-payable">Cash Payable after 2307: <strong id="payTaxFlat8" class="num">₱0.00</strong></div>
+                        <ul class="tax-breakdown" id="listTaxFlat8"></ul>
+                    </div>
+
+                    <div class="tax-card" id="cardTaxOsd">
+                        <div class="tax-card-tag" id="tagOsd">Option B</div>
+                        <h3 class="tax-card-title">Graduated + 40% OSD</h3>
+                        <p class="tax-card-desc">Automatic 40% expense deduction (no receipts needed) + 3% Percentage Tax (2551Q).</p>
+                        <div class="tax-amount num" id="valTaxOsd">₱0.00</div>
+                        <div class="tax-payable">Cash Payable after 2307: <strong id="payTaxOsd" class="num">₱0.00</strong></div>
+                        <ul class="tax-breakdown" id="listTaxOsd"></ul>
+                    </div>
+
+                    <div class="tax-card" id="cardTaxItemized">
+                        <div class="tax-card-tag" id="tagItemized">Option C</div>
+                        <h3 class="tax-card-title">Graduated + Itemized</h3>
+                        <p class="tax-card-desc">Deduct actual COGS, Shopee/TikTok fees &amp; ads (receipts required) + 3% Percentage Tax.</p>
+                        <div class="tax-amount num" id="valTaxItemized">₱0.00</div>
+                        <div class="tax-payable">Cash Payable after 2307: <strong id="payTaxItemized" class="num">₱0.00</strong></div>
+                        <ul class="tax-breakdown" id="listTaxItemized"></ul>
+                    </div>
+                </div>
+
+                <!-- Savings Banner + Filing Calendar -->
+                <div class="analytics-2col">
+                    <div class="card card-emerald-soft">
+                        <div class="card-head">
+                            <h3 class="card-title">💡 Smart Tax Recommendation</h3>
+                        </div>
+                        <div id="taxRecommendationText" class="tax-rec-body"></div>
+                        <p class="disclaimer-note">
+                            *Disclaimer: MarginPH provides estimation tools based on Philippine TRAIN Law &amp; BIR RR No. 16-2023 guidelines. Always confirm final filings with a licensed Philippine CPA or bookkeeper.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h3 class="card-title">📅 Philippine BIR Quarterly Deadlines (Form 1701Q &amp; SAWT)</h3>
+                        </div>
+                        <div class="calendar-grid">
+                            <div class="cal-item">
+                                <span class="cal-q">Sworn Decl.</span>
+                                <strong>Jan 20</strong>
+                                <small>Submit if ≤ ₱500k</small>
+                            </div>
+                            <div class="cal-item">
+                                <span class="cal-q">Annual ITR</span>
+                                <strong>Apr 15</strong>
+                                <small>Form 1701 / 1701A</small>
+                            </div>
+                            <div class="cal-item">
+                                <span class="cal-q">Q1 (Jan–Mar)</span>
+                                <strong>May 15</strong>
+                                <small>1701Q + 2307 SAWT</small>
+                            </div>
+                            <div class="cal-item">
+                                <span class="cal-q">Q2 (Apr–Jun)</span>
+                                <strong>Aug 15</strong>
+                                <small>1701Q + 2307 SAWT</small>
+                            </div>
+                            <div class="cal-item">
+                                <span class="cal-q">Q3 (Jul–Sep)</span>
+                                <strong>Nov 15</strong>
+                                <small>1701Q + 2307 SAWT</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer no-print">
+        <div class="footer-inner">
+            <span><strong>MarginPH</strong> — Built for Philippine Online Sellers (Shopee PH • TikTok Shop PH • BIR RR 16-2023)</span>
+            <span>🔒 100% Client-Side Privacy • Zero Server Data Storage</span>
+        </div>
+    </footer>
+
+    <!-- Pro Early Access / License Key Modal -->
+    <div id="proModal" class="modal-backdrop is-hidden no-print" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <span class="badge-pro-tag">EARLY BIRD PH LAUNCH</span>
+                    <h2 id="proModalTitle" class="modal-title">Upgrade to MarginPH Pro</h2>
+                </div>
+                <button type="button" id="closeProModalBtn" class="btn-close" aria-label="Close">✕</button>
+            </div>
+
+            <div class="pricing-row">
+                <div class="price-box">
+                    <div class="price-tier">Monthly Early Bird</div>
+                    <div class="price-amt">₱199<span>/mo</span></div>
+                    <div class="price-note">Regular ₱299/mo</div>
+                </div>
+                <div class="price-box price-box-featured">
+                    <div class="price-tier">Quarterly (BIR Cycle)</div>
+                    <div class="price-amt">₱499<span>/3 mos</span></div>
+                    <div class="price-note">Best for 1701Q filing</div>
+                </div>
+                <div class="price-box">
+                    <div class="price-tier">Annual All-Access</div>
+                    <div class="price-amt">₱1,499<span>/yr</span></div>
+                    <div class="price-note">Save 37%</div>
+                </div>
+            </div>
+
+            <ul class="pro-feature-list">
+                <li>✅ <strong>Unlimited Order Audit</strong> — Inspect every single order &amp; flag all hidden loss-makers</li>
+                <li>✅ <strong>Unlimited SKU COGS &amp; Packaging</strong> — Save locally + JSON backup/restore</li>
+                <li>✅ <strong>1-Click Full Audit CSV Export</strong> — Ready for your accountant or Google Sheets</li>
+                <li>✅ <strong>Printable BIR 1701Q &amp; Form 2307 Summary PDF</strong> — Clean quarterly tax packet</li>
+            </ul>
+
+            <div class="license-box">
+                <label for="licenseKeyInput">Already have a Pro License Key?</label>
+                <div class="license-input-row">
+                    <input type="text" id="licenseKeyInput" class="input" placeholder="Enter license key (e.g. MPH-PRO-XXXXXX)">
+                    <button type="button" id="activateKeyBtn" class="btn-primary">Activate</button>
+                </div>
+                <div id="licenseFeedback" class="license-feedback"></div>
+                <p class="demo-hint-text">
+                    💡 <em>Owner / Reviewer Demo Key:</em> <code>MARGINPH2026</code> (unlocks all Pro features locally for testing).
+                </p>
+            </div>
+
+            <div id="proActiveBar" class="pro-active-bar is-hidden">
+                <span>🎉 <strong>MarginPH Pro is Active</strong> on this browser!</span>
+                <button type="button" id="deactivateProBtn" class="btn-link">Switch back to Free</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
