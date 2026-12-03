@@ -269,19 +269,20 @@ window.MarginPH = window.MarginPH || {};
         const tax8NetPayable = eligibleFor8Pct ? Math.max(0, tax8Total - totalForm2307) : null;
 
         // Option 2: Graduated + 40% OSD + 3% Percentage Tax
+        // Note: BIR Form 2307 (CWT) offsets Income Tax ONLY — cannot offset Form 2551Q 3% Percentage Tax!
         const osdDeduction = grossSales * 0.40;
         const taxableOsd = Math.max(0, grossSales - osdDeduction);
         const incomeTaxOsd = computeGraduatedIncomeTax(taxableOsd);
         const pctTaxOsd = grossSales <= 3000000 ? grossSales * 0.03 : 0;
         const totalOsd = incomeTaxOsd + pctTaxOsd;
-        const netPayableOsd = Math.max(0, totalOsd - totalForm2307);
+        const netPayableOsd = Math.max(0, incomeTaxOsd - totalForm2307) + pctTaxOsd;
 
         // Option 3: Graduated + Itemized Deductions + 3% Percentage Tax
         const taxableItemized = Math.max(0, grossSales - totalCogsAndExpenses);
         const incomeTaxItemized = computeGraduatedIncomeTax(taxableItemized);
         const pctTaxItemized = grossSales <= 3000000 ? grossSales * 0.03 : 0;
         const totalItemized = incomeTaxItemized + pctTaxItemized;
-        const netPayableItemized = Math.max(0, totalItemized - totalForm2307);
+        const netPayableItemized = Math.max(0, incomeTaxItemized - totalForm2307) + pctTaxItemized;
 
         // Determine cheapest legal option
         const candidates = [
