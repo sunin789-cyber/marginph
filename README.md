@@ -24,5 +24,7 @@
 - **Option B (Existing AWS Lightsail)**:
   - Upload to a folder/subdomain on your existing Lightsail Nginx server at **\$0 extra cost**.
 
-## Owner Testing Key
-- Click **👑 Unlock Pro** and enter `MARGINPH2026` to test all Pro features locally.
+## Payment & License Key Issuance (Owner Guide)
+- Customers pay via your **Maya InstaPay / QR Ph** inside the Pro Modal and send transfer screenshots to `mdeveloper@kakao.com`.
+- After verifying the payment in your Maya app, reply with any unique key matching **`MPH-PRO-XXXXXX`** (6+ uppercase letters/digits, e.g., `MPH-PRO-261201` or `MPH-PRO-JUAN01`).
+- Owner local test key (hidden from public UI): `MARGINPH2026`.

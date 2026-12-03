@@ -658,9 +658,9 @@
         </div>
     </footer>
 
-    <!-- Pro Early Access / License Key Modal -->
+    <!-- Pro Early Access / Maya QR Ph Payment & License Modal -->
     <div id="proModal" class="modal-backdrop is-hidden no-print" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
-        <div class="modal-card">
+        <div class="modal-card modal-card-pro">
             <div class="modal-head">
                 <div>
                     <span class="badge-pro-tag">EARLY BIRD PH LAUNCH</span>
@@ -669,22 +669,22 @@
                 <button type="button" id="closeProModalBtn" class="btn-close" aria-label="Close">✕</button>
             </div>
 
-            <div class="pricing-row">
-                <div class="price-box">
+            <div class="pricing-row" role="radiogroup" aria-label="Choose a Pro plan">
+                <button type="button" class="price-box" data-plan-id="monthly" data-plan-name="Monthly Early Bird" data-plan-amount="199">
                     <div class="price-tier">Monthly Early Bird</div>
                     <div class="price-amt">₱199<span>/mo</span></div>
                     <div class="price-note">Regular ₱299/mo</div>
-                </div>
-                <div class="price-box price-box-featured">
+                </button>
+                <button type="button" class="price-box price-box-featured is-selected" data-plan-id="quarterly" data-plan-name="Quarterly (BIR Cycle)" data-plan-amount="499">
                     <div class="price-tier">Quarterly (BIR Cycle)</div>
                     <div class="price-amt">₱499<span>/3 mos</span></div>
                     <div class="price-note">Best for 1701Q filing</div>
-                </div>
-                <div class="price-box">
+                </button>
+                <button type="button" class="price-box" data-plan-id="annual" data-plan-name="Annual All-Access" data-plan-amount="1499">
                     <div class="price-tier">Annual All-Access</div>
                     <div class="price-amt">₱1,499<span>/yr</span></div>
                     <div class="price-note">Save 37%</div>
-                </div>
+                </button>
             </div>
 
             <ul class="pro-feature-list">
@@ -694,16 +694,49 @@
                 <li>✅ <strong>Printable BIR 1701Q &amp; Form 2307 Summary PDF</strong> — Clean quarterly tax packet</li>
             </ul>
 
+            <!-- Step 1 & 2: Maya InstaPay / QR Ph Payment Box -->
+            <div class="pay-qr-panel">
+                <div class="pay-qr-left">
+                    <img src="assets/img/maya-qr.png" alt="Maya InstaPay QR Ph for MarginPH Pro" class="pay-qr-img">
+                    <a href="assets/img/maya-qr.png" download="MarginPH_Maya_InstaPay_QR.png" class="btn-outline btn-sm btn-full">
+                        📥 Save QR to Gallery
+                    </a>
+                </div>
+                <div class="pay-qr-right">
+                    <div class="pay-step-badge">INSTANT PH PAYMENT • QR PH / INSTAPAY</div>
+                    <div class="pay-amount-banner">
+                        Selected: <strong id="selectedPlanLabel">Quarterly (BIR Cycle) — ₱499</strong>
+                    </div>
+                    <div class="wallet-badges">
+                        <span class="w-badge">Maya</span>
+                        <span class="w-badge">GCash</span>
+                        <span class="w-badge">SeaBank</span>
+                        <span class="w-badge">GoTyme</span>
+                        <span class="w-badge">BDO / BPI</span>
+                    </div>
+                    <ol class="pay-steps">
+                        <li>Scan the <strong>InstaPay QR</strong> (or tap <em>Save QR</em> &amp; upload in GCash / Maya / Bank app) and transfer <strong id="selectedPlanExactAmt">₱499</strong>.</li>
+                        <li>Email your transfer screenshot / Reference No. to <strong>mdeveloper@kakao.com</strong>.</li>
+                        <li>Receive your <strong>Pro License Key</strong> by email (usually within 1–6 hours) and activate below!</li>
+                    </ol>
+                    <div class="pay-action-row">
+                        <a id="sendReceiptMailBtn" href="mailto:mdeveloper@kakao.com" class="btn-primary btn-sm">
+                            📧 Send Receipt Email
+                        </a>
+                        <button type="button" id="copyPayEmailBtn" class="btn-secondary btn-sm">
+                            📋 Copy Email
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <div class="license-box">
-                <label for="licenseKeyInput">Already have a Pro License Key?</label>
+                <label for="licenseKeyInput">Already received your Pro License Key?</label>
                 <div class="license-input-row">
                     <input type="text" id="licenseKeyInput" class="input" placeholder="Enter license key (e.g. MPH-PRO-XXXXXX)">
                     <button type="button" id="activateKeyBtn" class="btn-primary">Activate</button>
                 </div>
                 <div id="licenseFeedback" class="license-feedback"></div>
-                <p class="demo-hint-text">
-                    💡 <em>Owner / Reviewer Demo Key:</em> <code>MARGINPH2026</code> (unlocks all Pro features locally for testing).
-                </p>
             </div>
 
             <div id="proActiveBar" class="pro-active-bar is-hidden">

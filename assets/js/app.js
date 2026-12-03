@@ -798,8 +798,10 @@
     }
 
     /* ============================================================
-       PRO LICENSE MODAL
+       PRO LICENSE & MAYA QR PH PAYMENT MODAL
     ============================================================ */
+    const SUPPORT_EMAIL = 'mdeveloper@kakao.com';
+
     function initProModal() {
         updateProBadges();
         $('openProBtn').addEventListener('click', openProModal);
@@ -807,6 +809,30 @@
         $('proModal').addEventListener('click', (e) => {
             if (e.target === $('proModal')) closeProModal();
         });
+
+        // Plan selection buttons -> update exact peso amount + pre-filled mailto receipt link
+        document.querySelectorAll('[data-plan-id]').forEach(btn => {
+            btn.addEventListener('click', () => selectProPlan(btn));
+        });
+        const defaultPlan = document.querySelector('[data-plan-id="quarterly"]');
+        if (defaultPlan) selectProPlan(defaultPlan);
+
+        // Copy support email button
+        const copyBtn = $('copyPayEmailBtn');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(SUPPORT_EMAIL).then(() => {
+                        copyBtn.textContent = '✓ Copied!';
+                        setTimeout(() => { copyBtn.textContent = '📋 Copy Email'; }, 2000);
+                    }).catch(() => {
+                        prompt('Copy payment receipt email:', SUPPORT_EMAIL);
+                    });
+                } else {
+                    prompt('Copy payment receipt email:', SUPPORT_EMAIL);
+                }
+            });
+        }
 
         $('activateKeyBtn').addEventListener('click', () => {
             const val = $('licenseKeyInput').value;
@@ -817,7 +843,7 @@
                 updateProBadges();
                 if (state.parsedFile) refreshAnalyticsUI();
             } else {
-                fb.textContent = 'Invalid license key. Try MARGINPH2026 to preview Pro mode.';
+                fb.textContent = 'Invalid license key. Please check your confirmation email or contact ' + SUPPORT_EMAIL;
                 fb.className = 'license-feedback is-err';
             }
         });
@@ -827,6 +853,30 @@
             updateProBadges();
             if (state.parsedFile) refreshAnalyticsUI();
         });
+    }
+
+    function selectProPlan(btn) {
+        document.querySelectorAll('[data-plan-id]').forEach(b => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+
+        const planName = btn.getAttribute('data-plan-name') || 'Quarterly (BIR Cycle)';
+        const amount = Number(btn.getAttribute('data-plan-amount') || 499);
+        const amountStr = '₱' + amount.toLocaleString('en-PH');
+
+        $('selectedPlanLabel').textContent = `${planName} — ${amountStr}`;
+        $('selectedPlanExactAmt').textContent = amountStr;
+
+        const subject = encodeURIComponent(`[MarginPH Pro] Payment Receipt — ${planName} (${amountStr})`);
+        const body = encodeURIComponent(
+            `Hi MarginPH Team,\n\n` +
+            `I just paid for MarginPH Pro via Maya / QR Ph (InstaPay).\n\n` +
+            `- Selected Plan: ${planName} (${amountStr})\n` +
+            `- Payment App Used (Maya / GCash / Bank): \n` +
+            `- Reference Number: \n` +
+            `- Email for License Key: \n\n` +
+            `(Please attach your transfer screenshot to this email. Thank you!)`
+        );
+        $('sendReceiptMailBtn').setAttribute('href', `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`);
     }
 
     function openProModal() {

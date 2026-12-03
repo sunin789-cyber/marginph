@@ -1331,10 +1331,122 @@ body {
     border-radius: var(--radius-lg);
     padding: 24px;
     width: 100%;
-    max-width: 580px;
+    max-width: 640px;
     box-shadow: var(--shadow-md);
     max-height: 92vh;
     overflow-y: auto;
+}
+
+.price-box {
+    font-family: inherit;
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 10px;
+    text-align: center;
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+
+.price-box:hover {
+    border-color: var(--brand);
+    transform: translateY(-1px);
+}
+
+.price-box.is-selected {
+    border: 2px solid var(--brand);
+    background: var(--brand-soft);
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.15);
+}
+
+.pay-qr-panel {
+    display: grid;
+    grid-template-columns: 185px 1fr;
+    gap: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-bottom: 16px;
+    align-items: start;
+}
+
+.pay-qr-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.pay-qr-img {
+    width: 100%;
+    max-width: 180px;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    display: block;
+    background: #fff;
+}
+
+.pay-qr-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.pay-step-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--brand);
+    letter-spacing: 0.3px;
+}
+
+.pay-amount-banner {
+    font-size: 13.5px;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border: 1px solid var(--brand-border);
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+}
+
+.wallet-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.w-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: var(--radius-full);
+}
+
+.pay-steps {
+    padding-left: 17px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 1.45;
+}
+
+.pay-action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+}
+
+.pay-action-row a {
+    text-decoration: none;
 }
 
 .modal-head {
@@ -1379,17 +1491,8 @@ body {
     margin-bottom: 16px;
 }
 
-.price-box {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 12px 10px;
-    text-align: center;
-    background: var(--bg-surface);
-}
-
 .price-box-featured {
-    border: 2px solid var(--brand);
-    background: var(--brand-soft);
+    position: relative;
 }
 
 .price-tier {
@@ -1502,8 +1605,11 @@ body {
     .hero-title {
         font-size: 20px;
     }
-    .form-row-2, .form-row-3, .form-row-4, .toggle-grid, .pricing-row {
+    .form-row-2, .form-row-3, .form-row-4, .toggle-grid, .pricing-row, .pay-qr-panel {
         grid-template-columns: 1fr;
+    }
+    .pay-qr-img {
+        max-width: 210px;
     }
     .kpi-grid {
         grid-template-columns: 1fr;
