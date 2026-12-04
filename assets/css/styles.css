@@ -1265,6 +1265,20 @@ body {
     color: var(--text-muted);
 }
 
+.cal-note {
+    margin-top: 10px;
+}
+
+.hint-box-inline {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    line-height: 1.4;
+}
+
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);

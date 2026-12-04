@@ -265,7 +265,12 @@ window.MarginPH = window.MarginPH || {};
         const totalCogsAndExpenses = Math.max(0, Number(input.annualExpenses) || 0);
         const totalForm2307 = Math.max(0, Number(input.totalForm2307) || 0);
         const isPurelySelfEmployed = input.isPurelySelfEmployed !== false;
+        const annualCompensation = isPurelySelfEmployed ? 0 : Math.max(0, Number(input.annualCompensation) || 0);
         const exemption250k = isPurelySelfEmployed ? 250000 : 0;
+
+        // Per BIR RR 8-2018: Mixed-income earners under Graduated rates MUST stack net business income
+        // on top of taxable compensation income in a single TRAIN Law graduated table.
+        const baseCompTax = computeGraduatedIncomeTax(annualCompensation);
 
         const eligibleFor8Pct = grossSales <= 3000000;
         const sworndeclExempt = grossSales <= 500000;
@@ -275,18 +280,22 @@ window.MarginPH = window.MarginPH || {};
         const tax8Total = eligibleFor8Pct ? taxable8 * 0.08 : null;
         const tax8NetPayable = eligibleFor8Pct ? Math.max(0, tax8Total - totalForm2307) : null;
 
-        // Option 2: Graduated + 40% OSD + 3% Percentage Tax
+        // Option 2: Graduated + 40% OSD + 3% Percentage Tax (Form 2551Q)
         // Note: BIR Form 2307 (CWT) offsets Income Tax ONLY — cannot offset Form 2551Q 3% Percentage Tax!
         const osdDeduction = grossSales * 0.40;
         const taxableOsd = Math.max(0, grossSales - osdDeduction);
-        const incomeTaxOsd = computeGraduatedIncomeTax(taxableOsd);
+        const incomeTaxOsd = isPurelySelfEmployed
+            ? computeGraduatedIncomeTax(taxableOsd)
+            : Math.max(0, computeGraduatedIncomeTax(annualCompensation + taxableOsd) - baseCompTax);
         const pctTaxOsd = grossSales <= 3000000 ? grossSales * 0.03 : 0;
         const totalOsd = incomeTaxOsd + pctTaxOsd;
         const netPayableOsd = Math.max(0, incomeTaxOsd - totalForm2307) + pctTaxOsd;
 
-        // Option 3: Graduated + Itemized Deductions + 3% Percentage Tax
+        // Option 3: Graduated + Itemized Deductions + 3% Percentage Tax (Form 2551Q)
         const taxableItemized = Math.max(0, grossSales - totalCogsAndExpenses);
-        const incomeTaxItemized = computeGraduatedIncomeTax(taxableItemized);
+        const incomeTaxItemized = isPurelySelfEmployed
+            ? computeGraduatedIncomeTax(taxableItemized)
+            : Math.max(0, computeGraduatedIncomeTax(annualCompensation + taxableItemized) - baseCompTax);
         const pctTaxItemized = grossSales <= 3000000 ? grossSales * 0.03 : 0;
         const totalItemized = incomeTaxItemized + pctTaxItemized;
         const netPayableItemized = Math.max(0, incomeTaxItemized - totalForm2307) + pctTaxItemized;
@@ -308,6 +317,8 @@ window.MarginPH = window.MarginPH || {};
             grossSales,
             totalCogsAndExpenses,
             totalForm2307,
+            isPurelySelfEmployed,
+            annualCompensation,
             eligibleFor8Pct,
             sworndeclExempt,
             swornPctUsed: Math.min(100, (grossSales / 500000) * 100),

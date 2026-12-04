@@ -792,9 +792,11 @@
        TAB 3: BIR FORM 2307 & TAX HELPER
     ============================================================ */
     function initBirTaxHelper() {
-        ['birPeriodMode', 'birTaxpayerType', 'birGrossSales', 'birExpenses', 'birForm2307'].forEach(id => {
-            $(id).addEventListener('input', runBirComparison);
-            $(id).addEventListener('change', runBirComparison);
+        ['birPeriodMode', 'birTaxpayerType', 'birAnnualSalary', 'birGrossSales', 'birExpenses', 'birForm2307'].forEach(id => {
+            const el = $(id);
+            if (!el) return;
+            el.addEventListener('input', runBirComparison);
+            el.addEventListener('change', runBirComparison);
         });
 
         $('printBirBtn').addEventListener('click', () => {
@@ -814,12 +816,18 @@
         const expenses = (Number($('birExpenses').value) || 0) * mult;
         const form2307 = (Number($('birForm2307').value) || 0) * mult;
         const isPure = $('birTaxpayerType').value === 'pure';
+        const annualSalary = Number($('birAnnualSalary') ? $('birAnnualSalary').value : 0) || 0;
+
+        if ($('wrapMixedSalary')) {
+            $('wrapMixedSalary').classList.toggle('is-hidden', isPure);
+        }
 
         const r = M.compareBirTaxOptions({
             annualGrossSales: gross,
             annualExpenses: expenses,
             totalForm2307: form2307,
-            isPurelySelfEmployed: isPure
+            isPurelySelfEmployed: isPure,
+            annualCompensation: annualSalary
         });
 
         // Sworn Declaration Gauge (₱500,000)
@@ -879,27 +887,36 @@
             $('listTaxFlat8').innerHTML = `<li>• Gross sales exceed ₱3,000,000 Non-VAT limit.</li>`;
         }
 
+        const bizTaxLineOsd = r.eligibleFor8Pct
+            ? `• 3% Percentage Tax (2551Q): ${M.formatPHP(r.osd.percentageTax)}`
+            : `• ⚠️ 12% VAT Applies (Output − Input VAT)`;
+        const bizTaxLineItem = r.eligibleFor8Pct
+            ? `• 3% Percentage Tax (2551Q): ${M.formatPHP(r.itemized.percentageTax)}`
+            : `• ⚠️ 12% VAT Applies (Output − Input VAT)`;
+        const mixedLabel = isPure ? '' : ' (stacked on salary)';
+
         $('valTaxOsd').textContent = M.formatPHP(r.osd.totalTax);
         $('payTaxOsd').textContent = M.formatPHP(r.osd.netPayable);
         $('listTaxOsd').innerHTML = `
             <li>• 40% OSD Deduction: -${M.formatPHP(r.osd.deduction)}</li>
-            <li>• Graduated Income Tax: ${M.formatPHP(r.osd.incomeTax)}</li>
-            <li>• 3% Percentage Tax (2551Q): ${M.formatPHP(r.osd.percentageTax)}</li>
-            <li>• Less Form 2307 Credit: -${M.formatPHP(r.totalForm2307)}</li>
+            <li>• Graduated Income Tax${mixedLabel}: ${M.formatPHP(r.osd.incomeTax)}</li>
+            <li>${bizTaxLineOsd}</li>
+            <li>• Less Form 2307 (Income Tax only): -${M.formatPHP(Math.min(r.osd.incomeTax, r.totalForm2307))}</li>
         `;
 
         $('valTaxItemized').textContent = M.formatPHP(r.itemized.totalTax);
         $('payTaxItemized').textContent = M.formatPHP(r.itemized.netPayable);
         $('listTaxItemized').innerHTML = `
             <li>• Actual Expenses Deducted: -${M.formatPHP(r.itemized.deduction)}</li>
-            <li>• Graduated Income Tax: ${M.formatPHP(r.itemized.incomeTax)}</li>
-            <li>• 3% Percentage Tax (2551Q): ${M.formatPHP(r.itemized.percentageTax)}</li>
-            <li>• Less Form 2307 Credit: -${M.formatPHP(r.totalForm2307)}</li>
+            <li>• Graduated Income Tax${mixedLabel}: ${M.formatPHP(r.itemized.incomeTax)}</li>
+            <li>${bizTaxLineItem}</li>
+            <li>• Less Form 2307 (Income Tax only): -${M.formatPHP(Math.min(r.itemized.incomeTax, r.totalForm2307))}</li>
         `;
 
         const periodNote = mult === 4 ? ' (annualized from your quarterly input)' : '';
+        const vatCaveat = r.eligibleFor8Pct ? '' : ' Note: Because gross sales exceed ₱3,000,000, separate 12% VAT compliance (Output VAT minus Input VAT) also applies.';
         $('taxRecommendationText').innerHTML =
-            `Based on ${M.formatPHP(gross)} gross sales${periodNote}, <strong>${r.bestOption.label}</strong> is your cheapest legal option—saving up to <strong>${M.formatPHP(r.maxSavings)}/year</strong> compared to the highest regime. After applying your <strong>${M.formatPHP(r.totalForm2307)}</strong> in Shopee/TikTok Form 2307 credits, your estimated net cash tax payable is <strong>${M.formatPHP(r.bestOption.netPayable)}/year</strong>.`;
+            `Based on ${M.formatPHP(gross)} gross sales${periodNote}, <strong>${r.bestOption.label}</strong> is your cheapest legal option—saving up to <strong>${M.formatPHP(r.maxSavings)}/year</strong> compared to the highest regime. After applying your <strong>${M.formatPHP(r.totalForm2307)}</strong> in Shopee/TikTok Form 2307 credits against Income Tax, your estimated net cash tax payable is <strong>${M.formatPHP(r.bestOption.netPayable)}/year</strong>.${vatCaveat}`;
     }
 
     /* ============================================================

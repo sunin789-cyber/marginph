@@ -547,6 +547,17 @@
                         </div>
                     </div>
 
+                    <div id="wrapMixedSalary" class="form-row-2 is-hidden">
+                        <div class="field">
+                            <label for="birAnnualSalary">Annual Taxable Salary / Compensation (₱) <span class="hint-inline">Per BIR RR 8-2018 stacking</span></label>
+                            <input type="number" id="birAnnualSalary" class="input" value="360000" min="0" step="1000">
+                        </div>
+                        <div class="field">
+                            <label>Why this matters (Mixed Income)</label>
+                            <div class="hint-box-inline">Under Graduated Tax, business net income stacks on top of your salary bracket (no 2nd ₱250k zero-bracket).</div>
+                        </div>
+                    </div>
+
                     <div class="form-row-3">
                         <div class="field">
                             <label for="birGrossSales">Gross Sales (₱) <span class="hint-inline">Before platform fees!</span></label>
@@ -563,7 +574,7 @@
                     </div>
 
                     <div class="info-callout">
-                        <strong>⚠️ #1 BIR Filing Trap for Online Sellers:</strong> Under the 8% flat tax option, BIR requires you to declare <strong>Gross Sales</strong> (original product price), <em>not</em> your Net Bank Payout. Your Form 2307 (0.5% withheld by Shopee/TikTok/Lazada) is deducted directly from your tax payable—it is <strong>not</strong> an extra expense!
+                        <strong>⚠️ Key BIR Rules (RR 16-2023 &amp; RR 8-2018):</strong> Declare <strong>Gross Sales</strong> (before platform fees), not Net Bank Payout. Form 2307 (0.5% CWT) offsets <strong>Income Tax only</strong> (never 3% Percentage Tax). Your choice of 8% vs. Graduated must be elected on your <strong>Q1 return (May 15)</strong> and is <strong>irrevocable</strong> for the entire taxable year.
                     </div>
 
                     <!-- ₱500,000 Sworn Declaration Exemption Gauge -->
@@ -635,13 +646,13 @@
 
                     <div class="card">
                         <div class="card-head">
-                            <h3 class="card-title">📅 Philippine BIR Quarterly Deadlines (Form 1701Q &amp; SAWT)</h3>
+                            <h3 class="card-title">📅 Philippine BIR Filing Deadlines (1701Q, 2551Q &amp; Sworn Decl.)</h3>
                         </div>
                         <div class="calendar-grid">
                             <div class="cal-item">
                                 <span class="cal-q">Sworn Decl.</span>
                                 <strong>Jan 20</strong>
-                                <small>Submit if ≤ ₱500k</small>
+                                <small>If Gross ≤ ₱500k</small>
                             </div>
                             <div class="cal-item">
                                 <span class="cal-q">Annual ITR</span>
@@ -651,19 +662,22 @@
                             <div class="cal-item">
                                 <span class="cal-q">Q1 (Jan–Mar)</span>
                                 <strong>May 15</strong>
-                                <small>1701Q + 2307 SAWT</small>
+                                <small>1701Q • 2551Q: Apr 25</small>
                             </div>
                             <div class="cal-item">
                                 <span class="cal-q">Q2 (Apr–Jun)</span>
                                 <strong>Aug 15</strong>
-                                <small>1701Q + 2307 SAWT</small>
+                                <small>1701Q • 2551Q: Jul 25</small>
                             </div>
                             <div class="cal-item">
                                 <span class="cal-q">Q3 (Jul–Sep)</span>
                                 <strong>Nov 15</strong>
-                                <small>1701Q + 2307 SAWT</small>
+                                <small>1701Q • 2551Q: Oct 25</small>
                             </div>
                         </div>
+                        <p class="disclaimer-note cal-note">
+                            *Note: Form 2551Q (3% Percentage Tax) is due 25 days after each quarter (Apr 25, Jul 25, Oct 25, Jan 25) ONLY if you choose Graduated Tax (waived under 8% Flat Tax).
+                        </p>
                     </div>
                 </div>
             </div>
