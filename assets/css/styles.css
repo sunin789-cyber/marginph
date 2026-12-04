@@ -1318,6 +1318,110 @@ body {
     color: var(--text-muted);
 }
 
+.footer-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.footer-links a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+}
+
+/* Dedicated SEO Landing Pages */
+.seo-shell {
+    max-width: 980px;
+}
+
+.seo-hero-card {
+    padding: 28px;
+}
+
+.seo-h1 {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.6px;
+    margin: 12px 0 10px;
+    line-height: 1.25;
+}
+
+.seo-lead {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin-bottom: 20px;
+}
+
+.seo-body {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin: 10px 0 16px;
+}
+
+.seo-cta-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.seo-cta-row a,
+.header-actions a {
+    text-decoration: none;
+}
+
+.seo-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.seo-steps {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.seo-link {
+    color: var(--brand);
+    font-weight: 700;
+}
+
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.faq-item {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.faq-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.faq-item h3 {
+    font-size: 14.5px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.faq-item p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
 /* Modal */
 .modal-backdrop {
     position: fixed;
@@ -1626,7 +1730,8 @@ body {
     }
     .calc-grid,
     .analytics-2col,
-    .tax-compare-grid {
+    .tax-compare-grid,
+    .seo-grid-3 {
         grid-template-columns: 1fr;
     }
     .kpi-grid {

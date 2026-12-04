@@ -194,7 +194,11 @@
                     <div class="toggle-grid">
                         <label class="chip-toggle">
                             <input type="checkbox" id="chkMdv" checked>
-                            <span>Mega Discount (MDV 4%, cap ₱200)</span>
+                            <span id="lblMdvToggle">Mega Discount (MDV 4%, cap ₱200)</span>
+                        </label>
+                        <label class="chip-toggle is-hidden" id="wrapSfpPlus">
+                            <input type="checkbox" id="chkSfpPlus" checked>
+                            <span>SFP Plus (+1.12% ➔ 6.62%, cap ₱200)</span>
                         </label>
                         <label class="chip-toggle" id="wrapLiveXtra">
                             <input type="checkbox" id="chkLiveXtra">
@@ -670,7 +674,11 @@
     <footer class="app-footer no-print">
         <div class="footer-inner">
             <span><strong>MarginPH</strong> — Built for Philippine Online Sellers (Shopee PH • TikTok Shop PH • BIR RR 16-2023)</span>
-            <span>🔒 100% Client-Side Privacy • Zero Server Data Storage</span>
+            <span class="footer-links">
+                <a href="shopee-excel-analyzer.html">Excel Analyzer Guide</a> •
+                <a href="bir-2307-calculator-ph.html">BIR 2307 Tax Guide</a> •
+                <span>🔒 100% Client-Side Privacy</span>
+            </span>
         </div>
     </footer>
 

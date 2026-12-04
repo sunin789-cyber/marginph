@@ -138,7 +138,7 @@
             'calcSellingPrice', 'calcCogs', 'calcPackaging', 'calcSellerVoucher',
             'calcBuyerShipping', 'calcCommRate', 'calcTxRate', 'calcShipProgRate',
             'calcOpfFlat', 'calcGrowthRate', 'calcAcosRate', 'calcRtsRate',
-            'chkMdv', 'chkLiveXtra', 'chkSpayLater', 'chkBirCwt', 'targetMarginRange'
+            'chkMdv', 'chkSfpPlus', 'chkLiveXtra', 'chkSpayLater', 'chkBirCwt', 'targetMarginRange'
         ];
         reactiveIds.forEach(id => {
             const el = $(id);
@@ -181,9 +181,13 @@
             .join('');
         sel.value = 'beauty';
 
-        // Toggle Shopee-only chips
+        // Toggle Shopee-only vs TikTok-only chips
         $('wrapLiveXtra').classList.toggle('is-hidden', platform === 'tiktok');
         $('wrapSpayLater').classList.toggle('is-hidden', platform === 'tiktok');
+        $('wrapSfpPlus').classList.toggle('is-hidden', platform !== 'tiktok');
+        $('lblMdvToggle').textContent = platform === 'tiktok'
+            ? 'Voucher Xtra Service Fee (4%)'
+            : 'Mega Discount (MDV 4%, cap ₱200)';
         if (platform === 'tiktok') {
             $('chkLiveXtra').checked = false;
             $('chkSpayLater').checked = false;
@@ -228,6 +232,7 @@
             growthRate: Number($('calcGrowthRate').value) || 0,
             enableMdv: $('chkMdv').checked,
             mdvRate: preset.mdvRate,
+            enableSfpPlus: $('chkSfpPlus') ? $('chkSfpPlus').checked : false,
             enableLiveXtra: $('chkLiveXtra').checked,
             liveXtraRate: preset.liveXtraRate,
             enableSpayLater: $('chkSpayLater').checked,

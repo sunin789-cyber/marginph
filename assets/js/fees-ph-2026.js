@@ -53,32 +53,34 @@ window.MarginPH = window.MarginPH || {};
             sellerTypes: {
                 marketplace: {
                     label: 'TikTok Marketplace Seller',
-                    defaultCommission: 7.5,
+                    defaultCommission: 6.8,
                     defaultShippingProg: 5.5,
-                    defaultOpf: 0.0,
+                    defaultOpf: 5.0,
                     defaultGrowth: 1.5
                 },
                 mall: {
                     label: 'TikTok Shop Mall',
                     defaultCommission: 9.5,
-                    defaultShippingProg: 5.5,
-                    defaultOpf: 0.0,
+                    defaultShippingProg: 5.0,
+                    defaultOpf: 5.0,
                     defaultGrowth: 1.5
                 }
             },
             categories: [
-                { id: 'beauty', label: 'Beauty & Personal Care', mp: 8.5, mall: 10.5 },
+                { id: 'beauty', label: 'Beauty & Personal Care', mp: 6.8, mall: 10.5 },
                 { id: 'fashion', label: 'Womenswear, Menswear & Bags', mp: 9.0, mall: 11.0 },
                 { id: 'home', label: 'Home Supplies & Appliances', mp: 7.5, mall: 9.0 },
                 { id: 'food', label: 'Food, Beverages & Supplements', mp: 7.0, mall: 8.5 },
                 { id: 'electronics', label: 'Phones & Electronics', mp: 5.0, mall: 6.5 },
-                { id: 'custom', label: 'Custom Rate (Edit Manually)', mp: 7.5, mall: 9.0 }
+                { id: 'custom', label: 'Custom Rate (Edit Manually)', mp: 6.8, mall: 9.0 }
             ],
             transactionFeeRate: 2.24,
             sfpRate: 5.5,
             sfpCap: 100,
-            mdvRate: 3.5,
-            mdvCap: 150,
+            sfpPlusRate: 1.12,
+            sfpPlusCap: 200,
+            mdvRate: 4.0,
+            mdvCap: 999999,
             liveXtraRate: 0,
             liveXtraCap: 100,
             ccbRate: 0,
@@ -109,6 +111,7 @@ window.MarginPH = window.MarginPH || {};
 
         const enableMdv = Boolean(params.enableMdv);
         const mdvRate = Math.max(0, Number(params.mdvRate) || 0);
+        const enableSfpPlus = Boolean(params.enableSfpPlus);
         const enableLiveXtra = Boolean(params.enableLiveXtra);
         const liveXtraRate = Math.max(0, Number(params.liveXtraRate) || 0);
         const enableSpayLater = Boolean(params.enableSpayLater);
@@ -123,10 +126,14 @@ window.MarginPH = window.MarginPH || {};
         const commissionFee = netPrice * (commissionRate / 100);
         const transactionFee = (netPrice + buyerShipping) * (txRate / 100);
 
-        const rawShippingProg = netPrice * (shippingProgRate / 100);
-        const shippingProgFee = platform === 'tiktok'
-            ? Math.min(preset.sfpCap, rawShippingProg)
-            : rawShippingProg;
+        let shippingProgFee;
+        if (platform === 'tiktok') {
+            const effShipRate = shippingProgRate + (enableSfpPlus ? preset.sfpPlusRate : 0);
+            const effCap = enableSfpPlus ? preset.sfpPlusCap : preset.sfpCap;
+            shippingProgFee = Math.min(effCap, netPrice * (effShipRate / 100));
+        } else {
+            shippingProgFee = netPrice * (shippingProgRate / 100);
+        }
 
         const orderProcessingFee = netPrice > 0 ? opfFlat : 0;
         const growthFee = netPrice * (growthRate / 100);
