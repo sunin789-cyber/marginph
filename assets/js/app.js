@@ -76,6 +76,28 @@
     function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         $('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+        updateChartThemeColors(theme);
+    }
+
+    function getChartTextColor(theme) {
+        const t = theme || document.documentElement.getAttribute('data-theme') || 'light';
+        return t === 'dark' ? '#cbd5e1' : '#475569';
+    }
+
+    function updateChartThemeColors(theme) {
+        const txt = getChartTextColor(theme);
+        ['unit', 'donut', 'skuBar'].forEach(key => {
+            const ch = state.charts[key];
+            if (!ch) return;
+            if (ch.options.plugins && ch.options.plugins.legend && ch.options.plugins.legend.labels) {
+                ch.options.plugins.legend.labels.color = txt;
+            }
+            if (ch.options.scales) {
+                if (ch.options.scales.x && ch.options.scales.x.ticks) ch.options.scales.x.ticks.color = txt;
+                if (ch.options.scales.y && ch.options.scales.y.ticks) ch.options.scales.y.ticks.color = txt;
+            }
+            ch.update('none');
+        });
     }
 
     /* ============================================================
@@ -157,6 +179,11 @@
             $('calcAcosRate').value = 8;
             $('calcRtsRate').value = 2;
             $('targetMarginRange').value = 30;
+            $('chkMdv').checked = true;
+            $('chkSfpPlus').checked = true;
+            $('chkLiveXtra').checked = false;
+            $('chkSpayLater').checked = false;
+            $('chkBirCwt').checked = true;
             applyPlatformDefaults(state.platform);
             runUnitCalculation();
         });
@@ -188,6 +215,12 @@
         $('lblMdvToggle').textContent = platform === 'tiktok'
             ? 'Voucher Xtra Service Fee (4%)'
             : 'Mega Discount (MDV 4%, cap ₱200)';
+        const progLbl = $('lblProgFeeRow');
+        if (progLbl) {
+            progLbl.textContent = platform === 'tiktok'
+                ? 'Voucher Xtra Program (4%)'
+                : 'Optional Programs (MDV/Live/SPay)';
+        }
         if (platform === 'tiktok') {
             $('chkLiveXtra').checked = false;
             $('chkSpayLater').checked = false;
@@ -323,7 +356,7 @@
                 plugins: {
                     legend: {
                         position: 'right',
-                        labels: { boxWidth: 10, font: { size: 11, weight: '600' } }
+                        labels: { boxWidth: 10, color: getChartTextColor(), font: { size: 11, weight: '600' } }
                     }
                 }
             }
@@ -536,7 +569,7 @@
             const opts = ['<option value="-1">-- Not Mapped --</option>']
                 .concat(a.headers.map((h, idx) => `<option value="${idx}" ${idx === currentIdx ? 'selected' : ''}>${escapeHtml(h || 'Column ' + (idx + 1))}</option>`))
                 .join('');
-            return `<div class="field"><label>${f.label}</label><select class="input" data-map-field="${f.key}">${opts}</select></div>`;
+            return `<div class="field"><label for="map_${f.key}">${f.label}</label><select id="map_${f.key}" name="map_${f.key}" class="input" data-map-field="${f.key}">${opts}</select></div>`;
         }).join('');
     }
 
@@ -585,7 +618,7 @@
                     maintainAspectRatio: false,
                     cutout: '58%',
                     plugins: {
-                        legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11, weight: '600' } } }
+                        legend: { position: 'right', labels: { boxWidth: 10, color: getChartTextColor(), font: { size: 11, weight: '600' } } }
                     }
                 }
             });
@@ -621,8 +654,8 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { ticks: { font: { size: 11 } } },
-                        y: { ticks: { font: { size: 11 } } }
+                        x: { ticks: { color: getChartTextColor(), font: { size: 11 } } },
+                        y: { ticks: { color: getChartTextColor(), font: { size: 11 } } }
                     }
                 }
             });
@@ -644,10 +677,10 @@
                     <td class="num-col">${M.formatPHP(s.grossSales)}</td>
                     <td class="num-col">${M.formatPHP(s.totalFees)}</td>
                     <td class="num-col">
-                        <input type="number" class="input input-cell" data-cogs-sku="${escapeAttr(s.sku)}" data-cogs-type="cogs" value="${s.unitCogs}" min="0" step="1" ${locked ? 'disabled title="Unlock Pro for unlimited SKUs"' : ''}>
+                        <input type="number" name="cogs_${idx}" aria-label="Unit COGS for ${escapeAttr(s.sku)}" class="input input-cell" data-cogs-sku="${escapeAttr(s.sku)}" data-cogs-type="cogs" value="${s.unitCogs}" min="0" step="1" ${locked ? 'disabled title="Unlock Pro for unlimited SKUs"' : ''}>
                     </td>
                     <td class="num-col">
-                        <input type="number" class="input input-cell" data-cogs-sku="${escapeAttr(s.sku)}" data-cogs-type="packaging" value="${s.unitPack}" min="0" step="1" ${locked ? 'disabled title="Unlock Pro for unlimited SKUs"' : ''}>
+                        <input type="number" name="pack_${idx}" aria-label="Packaging cost for ${escapeAttr(s.sku)}" class="input input-cell" data-cogs-sku="${escapeAttr(s.sku)}" data-cogs-type="packaging" value="${s.unitPack}" min="0" step="1" ${locked ? 'disabled title="Unlock Pro for unlimited SKUs"' : ''}>
                     </td>
                     <td class="num-col ${profitClass}">${M.formatPHP(s.trueProfit, true)}</td>
                     <td class="num-col ${profitClass}">${s.marginPct.toFixed(1)}%</td>
@@ -1190,7 +1223,7 @@
                 valColor: C.amber
             },
             {
-                label: 'TRUE NET MARGIN',
+                label: hidePesos ? 'TRUE NET MARGIN' : 'TRUE NET PROFIT',
                 val: hidePesos ? (s.netMarginPct >= 0 ? '+' : '') + s.netMarginPct.toFixed(1) + '%' : M.formatPHP(s.totalTrueProfit, true),
                 sub: hidePesos ? 'After fees & COGS' : `${s.netMarginPct.toFixed(1)}% Net Margin`,
                 accent: s.netMarginPct >= 0 ? C.brand : C.danger,

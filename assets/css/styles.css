@@ -1758,7 +1758,8 @@ body {
     .kpi-grid {
         grid-template-columns: 1fr;
     }
-    .badge-year {
+    .badge-year,
+    .seo-hide-mobile {
         display: none;
     }
 }
