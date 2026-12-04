@@ -1,5 +1,10 @@
 # MarginPH — 2026 Philippine E-Commerce Profit, Excel Analyzer & BIR 2307 Helper
 
+🌐 **Live Web App (Free, 100% Browser-Local):** https://marginph.pages.dev/
+
+- 📊 [Shopee PH & TikTok Shop Settlement Excel Analyzer Guide](https://marginph.pages.dev/shopee-excel-analyzer)
+- 🧾 [Philippine BIR Form 2307 & 8% vs. Graduated Tax Calculator Guide](https://marginph.pages.dev/bir-2307-calculator-ph)
+
 100% client-side, zero-server-cost web application built for **Shopee Philippines** and **TikTok Shop Philippines** sellers.
 
 ## Key Features
@@ -24,7 +29,5 @@
 - **Option B (Existing AWS Lightsail)**:
   - Upload to a folder/subdomain on your existing Lightsail Nginx server at **\$0 extra cost**.
 
-## Payment & License Key Issuance (Owner Guide)
-- Customers pay via your **Maya InstaPay / QR Ph** inside the Pro Modal and send transfer screenshots to `mdeveloper@kakao.com`.
-- After verifying the payment in your Maya app, reply with any unique key matching **`MPH-PRO-XXXXXX`** (6+ uppercase letters/digits, e.g., `MPH-PRO-261201` or `MPH-PRO-JUAN01`).
-- Owner local test key (hidden from public UI): `MARGINPH2026`.
+## Payment & License Key Issuance
+- Customers can upgrade to Pro via Maya InstaPay / QR Ph inside the Pro Modal and send receipt confirmation to `mdeveloper@kakao.com`.
